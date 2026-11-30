@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Mina de las Tablas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Quicksand:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fondo: #FFF7EE;
+    --tierra: #E9D5C0;
+    --tierraOsc: #8B5E3C;
+    --rojo: #DC2626;
+    --rojoClaro: #F87171;
+    --rojoPastel: #FEF2F2;
+    --naranja: #FB923C;
+    --acierto: #BBF7D0;
+    --aciertoOsc: #15803D;
+    --error: #FECACA;
+    --errorOsc: #B91C1C;
+    --gema: #22B8CF;
+    --piedra: #D6B98C;
+    --roca: #9CA3AF;
+    --texto: #2D3142;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Quicksand', 'Nunito', system-ui, sans-serif;
+    background: var(--fondo);
+    background-image: radial-gradient(circle at 10% 10%, #FCE7D6 0, transparent 40%), radial-gradient(circle at 90% 90%, #F5E1CC 0, transparent 40%);
+    color: var(--texto);
+    touch-action: manipulation;
+    user-select: none; -webkit-user-select: none;
+    min-height: 100vh;
+  }
+  button {
+    min-width: 60px; min-height: 60px; border-radius: 16px;
+    font: inherit; font-weight: 700; border: none; cursor: pointer;
+    transition: transform .1s, box-shadow .2s, background .2s;
+    color: var(--texto);
+  }
+  button:active { transform: scale(0.96); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .btn { padding: 14px 28px; font-size: 1.5rem; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
+  .btn-principal { background: linear-gradient(180deg, var(--rojoClaro), var(--rojo)); color: white; }
+  .btn-secundario { background: white; border: 3px solid var(--tierra); }
+  .btn-verde { background: var(--aciertoOsc); color: white; }
+  .btn-pequeno { font-size: 1.2rem; padding: 10px 18px; }
+
+  /* Controles fijos */
+  #controles { position: fixed; top: 12px; right: 12px; display: flex; gap: 10px; z-index: 1000; }
+  #controles button { width: 64px; height: 64px; font-size: 1.8rem; background: white; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+
+  /* Pantallas */
+  .pantalla { display: none; min-height: 100vh; padding: 24px 24px 48px; flex-direction: column; align-items: center; gap: 22px; }
+  .pantalla.activa { display: flex; }
+  h1 { font-size: clamp(2.3rem, 5vw, 3.8rem); color: var(--tierraOsc); text-align: center; margin-top: 40px; line-height: 1.1; }
+  h2 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); color: var(--tierraOsc); text-align: center; margin-top: 30px; }
+  h3 { font-size: 1.6rem; color: var(--tierraOsc); margin-bottom: 10px; }
+  p, .texto { font-size: 1.5rem; line-height: 1.4; }
+  .suave { color: #6B7280; font-size: 1.3rem; text-align: center; }
+  .tarjeta { background: white; border-radius: 24px; padding: 24px; box-shadow: 0 6px 18px rgba(139,94,60,.15); width: 100%; max-width: 960px; }
+  .fila { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center; }
+
+  /* Inicio */
+  .lema { font-size: 1.6rem; text-align: center; max-width: 760px; }
+  #inputNombre { font: inherit; font-size: 1.8rem; padding: 12px 20px; border-radius: 16px; border: 3px solid var(--tierra); min-height: 64px; width: min(420px, 100%); text-align: center; user-select: text; -webkit-user-select: text; }
+  #inputNombre:focus { outline: none; border-color: var(--rojoClaro); }
+  .agitar { animation: agitar .4s; }
+  @keyframes agitar { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+
+  /* Mapa de galerías */
+  #galerias { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; width: 100%; max-width: 1200px; }
+  .galeria { background: linear-gradient(180deg, #FFFFFF, #FBF3EA); border: 4px solid var(--tierra); padding: 14px; display: flex; flex-direction: column; gap: 10px; align-items: stretch; text-align: left; box-shadow: 0 4px 0 rgba(139,94,60,.2); }
+  .galeria.sel { border-color: var(--rojo); background: var(--rojoPastel); box-shadow: 0 0 0 4px var(--rojoClaro); }
+  .galeria.cerrada { background: #EEE7DF; border-style: dashed; cursor: default; }
+  .galeria.cerrada:active { transform: none; }
+  .gal-titulo { font-size: 1.6rem; font-weight: 800; }
+  .gal-pie { font-size: 1.15rem; color: #6B5444; }
+  .celdas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .celda { display: flex; align-items: center; justify-content: center; height: 34px; border-radius: 8px; font-size: 1rem; font-weight: 800; }
+  .celda.nueva { background: #F3F4F6; color: #9CA3AF; border: 2px dashed #D1D5DB; }
+  .celda.n0 { background: var(--roca); color: white; }
+  .celda.n1 { background: var(--piedra); color: #5B4027; }
+  .celda.n2 { background: var(--gema); color: white; box-shadow: inset 0 0 0 2px #A5F3FC; }
+  .leyenda { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; font-size: 1.15rem; }
+  .leyenda .celda { width: 34px; display: inline-flex; vertical-align: middle; margin-right: 4px; }
+
+  /* Juego */
+  #cabeceraJuego { width: 100%; max-width: 1200px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 800; margin-top: 70px; }
+  #cabeceraJuego > span { background: white; padding: 10px 18px; border-radius: 999px; box-shadow: 0 3px 8px rgba(0,0,0,.08); }
+  .turno { color: #1F2937; }
+  .barra { width: 100%; height: 26px; background: #EFE4D8; border-radius: 999px; overflow: hidden; position: relative; }
+  .barra-relleno { height: 100%; background: linear-gradient(90deg, var(--gema), #67E8F9); border-radius: 999px; transition: width .4s; }
+  .barra-texto { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; font-weight: 800; }
+  #barraTiempo .barra-relleno { background: linear-gradient(90deg, var(--rojo), var(--naranja)); transition: width .2s linear; }
+
+  .zona-juego { width: 100%; max-width: 1200px; display: flex; flex-wrap: wrap; gap: 22px; justify-content: center; align-items: flex-start; }
+  .col-pregunta { flex: 1 1 520px; display: flex; flex-direction: column; gap: 16px; }
+  .col-teclado { flex: 0 1 330px; display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+  .consigna { font-size: 1.5rem; text-align: center; }
+  .operacion { font-size: clamp(3rem, 8vw, 5.2rem); font-weight: 800; text-align: center; letter-spacing: 2px; }
+  .operacion.mediana { font-size: clamp(2.2rem, 5vw, 3.2rem); }
+  .hueco { display: inline-block; min-width: 1.8em; padding: 0 .2em; border-bottom: 6px solid var(--rojoClaro); color: var(--rojo); background: var(--rojoPastel); border-radius: 12px 12px 0 0; }
+  .hueco.ok { background: var(--acierto); color: var(--aciertoOsc); border-color: var(--aciertoOsc); }
+  .hueco.ko { background: var(--error); color: var(--errorOsc); border-color: var(--errorOsc); animation: agitar .4s; }
+
+  #teclado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  #teclado button { font-size: 2.2rem; min-height: 78px; background: white; box-shadow: 0 4px 0 var(--tierra); border: 3px solid var(--tierra); }
+  #teclado button.ok { background: var(--aciertoOsc); color: white; border-color: var(--aciertoOsc); box-shadow: 0 4px 0 #0F5E2E; }
+  #teclado button.borrar { background: #FFF1E6; }
+  #botonesVF { display: flex; flex-direction: column; gap: 14px; }
+  #botonesVF button { font-size: 2rem; min-height: 96px; }
+  .btn-v { background: var(--acierto); border: 3px solid var(--aciertoOsc); }
+  .btn-m { background: var(--error); border: 3px solid var(--errorOsc); }
+  #btnAyuda { background: #FEF3C7; border: 3px solid #F59E0B; font-size: 1.4rem; padding: 12px; }
+
+  #mensaje { min-height: 64px; font-size: 1.5rem; font-weight: 800; text-align: center; padding: 12px; border-radius: 16px; }
+  #mensaje.ok { background: var(--acierto); color: var(--aciertoOsc); }
+  #mensaje.ko { background: var(--error); color: var(--errorOsc); }
+  #mensaje.vacio { background: transparent; }
+
+  #ayuda { background: #FFFBEB; border: 3px dashed #F59E0B; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  #ayuda p { text-align: center; }
+  .ayuda-titulo { font-size: 1.4rem; font-weight: 800; color: #B45309; }
+  .suma { font-size: 2rem; font-weight: 800; text-align: center; }
+  .descomp { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; font-size: 1.7rem; font-weight: 800; }
+  .trozo { padding: 8px 16px; border-radius: 14px; }
+  .trozo.a { background: #FEE2E2; color: var(--rojo); }
+  .trozo.b { background: #FFEDD5; color: #C2410C; }
+  .rejilla { display: grid; gap: 5px; padding: 10px; background: white; border-radius: 14px; max-width: 100%; }
+  .punto { width: 20px; height: 20px; border-radius: 50%; }
+  .punto.a { background: var(--rojoClaro); }
+  .punto.b { background: var(--naranja); }
+  .punto.g { background: var(--gema); transform: rotate(45deg); border-radius: 4px; }
+  .rejilla.grande .punto { width: 26px; height: 26px; }
+  .saltos { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .chip-salto { background: white; border: 3px solid #F59E0B; border-radius: 999px; padding: 6px 14px; font-size: 1.4rem; font-weight: 800; }
+  .decenas { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .barra-decena { display: grid; grid-template-columns: repeat(10, 12px); gap: 2px; padding: 4px; background: #FEE2E2; border-radius: 6px; }
+  .barra-decena span { width: 12px; height: 12px; background: var(--rojoClaro); border-radius: 2px; }
+
+  /* Fin y panel */
+  .resultado-grande { font-size: clamp(3rem, 8vw, 5rem); font-weight: 800; text-align: center; color: var(--gema); }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .chip { padding: 8px 16px; border-radius: 999px; font-size: 1.4rem; font-weight: 800; }
+  .chip.gema { background: #CFFAFE; color: #0E7490; }
+  .chip.roca { background: #E5E7EB; color: #374151; }
+  .chip-tabla { min-width: 80px; font-size: 1.6rem; background: white; border: 3px solid var(--tierra); }
+  .chip-tabla.sel { background: var(--rojoPastel); border-color: var(--rojo); color: var(--rojo); }
+  .equipo-fila { display: flex; align-items: center; gap: 12px; font-size: 1.4rem; font-weight: 800; margin: 8px 0; }
+  .equipo-fila .barra { flex: 1; }
+  .perfil-panel { border-bottom: 2px solid #F3E8DC; padding: 14px 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  .perfil-panel:last-child { border-bottom: none; }
+  .perfil-panel .datos { font-size: 1.25rem; flex: 1 1 380px; }
+  .btn-borrar { background: #FEE2E2; color: var(--errorOsc); font-size: 1.1rem; padding: 8px 14px; }
+  .btn-borrar.confirmar { background: var(--errorOsc); color: white; }
+
+  /* Confeti */
+  #confeti { position: fixed; inset: 0; pointer-events: none; z-index: 999; overflow: hidden; }
+  .papel { position: absolute; top: -20px; width: 14px; height: 14px; border-radius: 3px; animation: caer 1.6s ease-in forwards; }
+  @keyframes caer { to { transform: translateY(105vh) rotate(540deg); opacity: .8; } }
+
+  /* =====================================================================
+     AMBIENTACIÓN ARCADE · LA MINA (pixel art, sin imágenes externas)
+     ===================================================================== */
+  :root { --pixel: 'Press Start 2P', 'Courier New', monospace; --madera: #8B5E3C; --maderaOsc: #5B3A24; --cueva: #2B1D14; --oro: #FACC15; }
+  body {
+    position: relative;
+    background-color: var(--cueva);
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(250,204,21,.12) 0, transparent 55%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' shape-rendering='crispEdges'%3E%3Cg fill='%23382619'%3E%3Crect x='8' y='12' width='24' height='12'/%3E%3Crect x='72' y='36' width='32' height='12'/%3E%3Crect x='120' y='96' width='24' height='16'/%3E%3Crect x='24' y='112' width='36' height='12'/%3E%3Crect x='96' y='140' width='20' height='8'/%3E%3C/g%3E%3Cg fill='%23221710'%3E%3Crect x='48' y='68' width='20' height='8'/%3E%3Crect x='132' y='20' width='16' height='12'/%3E%3Crect x='4' y='72' width='12' height='16'/%3E%3Crect x='80' y='100' width='12' height='8'/%3E%3C/g%3E%3Cg fill='%2367E8F9' opacity='.55'%3E%3Crect x='60' y='20' width='4' height='4'/%3E%3Crect x='140' y='128' width='4' height='4'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  body.tv::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 2000; background: repeating-linear-gradient(0deg, rgba(0,0,0,.10) 0 2px, transparent 2px 4px); }
+  .techo-cueva { position: absolute; top: 0; left: 0; right: 0; height: 40px; pointer-events: none; z-index: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' shape-rendering='crispEdges'%3E%3Cg fill='%23140D08'%3E%3Crect x='0' y='0' width='80' height='8'/%3E%3Crect x='8' y='8' width='12' height='8'/%3E%3Crect x='12' y='16' width='4' height='10'/%3E%3Crect x='34' y='8' width='10' height='6'/%3E%3Crect x='37' y='14' width='4' height='8'/%3E%3Crect x='56' y='8' width='16' height='10'/%3E%3Crect x='60' y='18' width='8' height='8'/%3E%3Crect x='62' y='26' width='4' height='6'/%3E%3C/g%3E%3C/svg%3E") repeat-x; }
+  .pantalla { position: relative; z-index: 1; }
+  h1, h2 { font-family: var(--pixel); color: #FDE68A; text-shadow: 4px 4px 0 #7C2D12, 0 0 18px rgba(250,204,21,.35); line-height: 1.5; letter-spacing: 1px; }
+  h1 { font-size: clamp(1.4rem, 4vw, 2.6rem); margin-top: 50px; }
+  h2 { font-size: clamp(1.1rem, 2.6vw, 1.8rem); }
+  .tarjeta h2 { color: var(--tierraOsc); text-shadow: 3px 3px 0 #FDE68A; }
+  .lema, .leyenda { color: #FDE9D0; }
+  .suave { color: #E7D2BC; }
+  .tarjeta .suave { color: #6B7280; }
+  .tarjeta { background: #FFF7EB; border-radius: 6px; box-shadow: 0 0 0 4px var(--maderaOsc), 0 0 0 8px #3A2416, 10px 12px 0 8px rgba(0,0,0,.35); }
+  .btn { border-radius: 8px; box-shadow: 0 6px 0 rgba(0,0,0,.45); }
+  .btn-principal { box-shadow: 0 6px 0 #7F1D1D; }
+  .btn-secundario { background: #FFF7EB; border-color: var(--madera); }
+  .btn-verde { box-shadow: 0 6px 0 #0F5E2E; }
+  .btn:active, #teclado button:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.45); }
+  #controles button { border-radius: 8px; background: #FFF7EB; box-shadow: 0 0 0 3px var(--maderaOsc), 0 5px 0 3px #3A2416; }
+  .papel { border-radius: 0; }
+  #mensaje { border-radius: 6px; }
+  #mensaje.ok { box-shadow: 0 0 0 3px var(--aciertoOsc); }
+  #mensaje.ko { box-shadow: 0 0 0 3px var(--errorOsc); }
+  #teclado button { border-radius: 8px; background: #FFF7EB; border: 3px solid var(--maderaOsc); box-shadow: 0 6px 0 var(--maderaOsc); }
+  #teclado button.ok { box-shadow: 0 6px 0 #0F5E2E; }
+  #teclado button.borrar { background: #FFE9D6; }
+  #botonesVF button, #btnAyuda { border-radius: 8px; box-shadow: 0 6px 0 rgba(0,0,0,.4); }
+
+  /* Marcadores tipo recreativa */
+  #cabeceraJuego { margin-top: 74px; }
+  #cabeceraJuego > span { font-family: var(--pixel); font-size: .85rem; background: #1F150F; color: #FDE68A; border: 3px solid var(--oro); border-radius: 6px; box-shadow: 0 4px 0 #000; padding: 12px 16px; }
+  #cabeceraJuego > span.turno { color: #1F2937; border-color: #1F2937; }
+  .barra { border-radius: 4px; background: #1F150F; border: 3px solid var(--maderaOsc); height: 30px; }
+  .barra-relleno { border-radius: 0; background: repeating-linear-gradient(90deg, #22D3EE 0 12px, #06B6D4 12px 16px); }
+  .barra-texto { color: #FFF; text-shadow: 2px 2px 0 #000; font-family: var(--pixel); font-size: .65rem; }
+
+  /* Vía con vagoneta (progreso de la expedición) */
+  .via { flex-basis: 100%; max-width: 900px; height: 50px; position: relative; }
+  .via::before { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 5px; background: #9CA3AF; box-shadow: 0 -2px 0 #D1D5DB; }
+  .via::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: repeating-linear-gradient(90deg, #6B4423 0 10px, transparent 10px 22px); }
+  .carro { position: absolute; bottom: 9px; z-index: 1; }
+  .meta-via { position: absolute; right: -4px; bottom: 10px; font-size: 1.8rem; }
+
+  /* Escena de la mina */
+  #escena { position: relative; height: 165px; overflow: hidden; border-radius: 6px;
+    background-color: #3D2A1D;
+    background-image: radial-gradient(ellipse at 50% 75%, rgba(253,224,71,.25) 0, transparent 55%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' shape-rendering='crispEdges'%3E%3Cg fill='%234A3426'%3E%3Crect x='6' y='10' width='20' height='10'/%3E%3Crect x='60' y='30' width='26' height='10'/%3E%3Crect x='90' y='80' width='20' height='12'/%3E%3Crect x='20' y='86' width='28' height='10'/%3E%3C/g%3E%3Cg fill='%23332318'%3E%3Crect x='40' y='54' width='16' height='8'/%3E%3Crect x='100' y='14' width='12' height='10'/%3E%3C/g%3E%3C/svg%3E");
+    box-shadow: 0 0 0 4px var(--maderaOsc), 0 0 0 8px #3A2416, inset 0 -30px 40px rgba(0,0,0,.4); }
+  .viga { position: absolute; top: 0; bottom: 18px; width: 22px; background: linear-gradient(90deg, #7A4E2D, #9A6B43 40%, #7A4E2D); border-left: 3px solid #4A2E1A; border-right: 3px solid #4A2E1A; }
+  .viga-izq { left: 14px; } .viga-der { right: 14px; }
+  .viga-techo { position: absolute; top: 0; left: 0; right: 0; height: 20px; background: linear-gradient(#9A6B43, #7A4E2D); border-bottom: 4px solid #4A2E1A; }
+  .antorcha { position: absolute; top: 34px; z-index: 1; }
+  .antorcha.izq { left: 46px; } .antorcha.der { right: 46px; }
+  .antorcha::before { content: ''; position: absolute; left: 50%; top: 12px; width: 150px; height: 150px; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(251,191,36,.45), transparent 65%); animation: resplandor 1.4s steps(3) infinite; pointer-events: none; }
+  .llama { transform-box: fill-box; transform-origin: 50% 100%; animation: llama .45s steps(2) infinite alternate; }
+  @keyframes llama { from { transform: scaleY(1); } to { transform: scaleY(.75) scaleX(1.15); } }
+  @keyframes resplandor { 0%, 100% { opacity: .8; } 50% { opacity: 1; } }
+  .actores { position: absolute; left: 0; right: 0; bottom: 18px; display: flex; justify-content: center; align-items: flex-end; gap: 4px; }
+  .rieles { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; background: linear-gradient(#9CA3AF 0 4px, transparent 4px), repeating-linear-gradient(90deg, #6B4423 0 12px, #2B1D14 12px 26px); }
+  .sprite-minero { overflow: visible; animation: respira 1.2s steps(2) infinite; }
+  @keyframes respira { 50% { transform: translateY(-3px); } }
+  .pico-anim { transform-box: fill-box; transform-origin: 50% 100%; transform: rotate(-30deg); }
+  .pico-anim.golpea { animation: golpe .45s steps(6); }
+  @keyframes golpe { 0% { transform: rotate(-30deg); } 35% { transform: rotate(-65deg); } 60% { transform: rotate(80deg); } 100% { transform: rotate(-30deg); } }
+  .haz { animation: resplandor 1.1s steps(2) infinite; }
+  #roca svg { display: block; }
+  #roca.aparece svg { animation: aparece .35s steps(4); }
+  @keyframes aparece { from { transform: translateY(-70px); opacity: 0; } }
+  #roca.tiembla svg { animation: tiembla .3s steps(4); }
+  @keyframes tiembla { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  #roca.rompe svg { animation: rompe .4s steps(4) forwards; }
+  @keyframes rompe { 30% { transform: scale(1.1); } 100% { transform: scale(.2); opacity: 0; } }
+  #roca .grietas { opacity: 0; }
+  #roca.tiembla .grietas, #roca.rompe .grietas { opacity: 1; }
+  .frag { position: absolute; width: 12px; height: 12px; z-index: 3; pointer-events: none; animation: vuela .7s steps(7) forwards; }
+  .chispa { position: absolute; width: 6px; height: 6px; z-index: 3; pointer-events: none; background: #FDE047; box-shadow: 0 0 6px #FACC15; animation: vuela .4s steps(4) forwards; }
+  @keyframes vuela { to { transform: translate(var(--dx), var(--dy)) rotate(180deg); opacity: 0; } }
+  .gema-sale { position: absolute; z-index: 4; pointer-events: none; filter: drop-shadow(0 0 8px #67E8F9); animation: sube 1.1s steps(11) forwards; }
+  .gema-sale svg { display: block; }
+  @keyframes sube { 0% { transform: translate(-50%, -50%) scale(.4); } 35% { transform: translate(-50%, -115%) scale(1.3); } 80% { transform: translate(-50%, -135%) scale(1.1); } 100% { transform: translate(-50%, -165%) scale(.8); opacity: 0; } }
+  .flotante { position: absolute; z-index: 5; pointer-events: none; font-family: var(--pixel); font-size: 1rem; color: #FDE68A; text-shadow: 3px 3px 0 #000; white-space: nowrap; animation: flota .9s steps(9) forwards; }
+  .flotante.ko { color: #FCA5A5; }
+  @keyframes flota { to { transform: translateY(-50px); opacity: 0; } }
+
+  /* Portada de la mina (inicio) */
+  .portada { position: relative; width: min(760px, 100%); height: 240px; display: flex; align-items: flex-end; justify-content: center; gap: 16px; padding-bottom: 18px; }
+  .tunel { position: relative; width: 190px; height: 175px; background: radial-gradient(ellipse at 50% 75%, #000 0 40%, #120C08 70%, #1F150F 100%); border: 16px solid var(--madera); border-top-width: 24px; border-bottom: none; box-shadow: inset 0 0 0 4px #4A2E1A, 0 0 0 4px #4A2E1A; }
+  .cartel { position: absolute; top: -50px; left: 50%; transform: translateX(-50%) rotate(-3deg); background: #C08457; border: 4px solid #4A2E1A; padding: 8px 14px; font-family: var(--pixel); font-size: .95rem; color: #2B1D14; white-space: nowrap; }
+  .portada .antorcha { position: relative; top: auto; left: auto; right: auto; align-self: center; }
+  .parpadeo { font-family: var(--pixel); color: #FDE68A; font-size: clamp(.85rem, 2vw, 1.15rem); text-shadow: 3px 3px 0 #7C2D12; animation: parpadeo 1s steps(1) infinite; text-align: center; }
+  @keyframes parpadeo { 50% { opacity: 0; } }
+  .fin-escena { display: flex; justify-content: center; align-items: flex-end; gap: 18px; margin-bottom: 6px; }
+  .fin-escena .haz { display: none; }
+  .sprite-minero.salta { animation: salta .6s steps(4) infinite; }
+  @keyframes salta { 50% { transform: translateY(-22px); } }
+  .gema-gira { display: inline-block; animation: gira 1.2s steps(6) infinite; filter: drop-shadow(0 0 10px #67E8F9); }
+  @keyframes gira { 50% { transform: scaleX(-1); } }
+
+  /* Galerías como entradas de túnel */
+  #galerias { gap: 30px 22px; margin-top: 10px; }
+  .galeria { position: relative; border: 6px solid var(--madera); border-radius: 6px; background: #FFF7EB; padding-top: 28px; box-shadow: 0 0 0 3px #4A2E1A, 6px 8px 0 3px rgba(0,0,0,.4); }
+  .galeria::before { content: ''; position: absolute; left: -12px; right: -12px; top: -16px; height: 20px; background: repeating-linear-gradient(90deg, #9A6B43 0 34px, #7A4E2D 34px 37px); border: 3px solid #4A2E1A; }
+  .galeria.sel { border-color: var(--oro); background: #FFFBEB; box-shadow: 0 0 0 3px #4A2E1A, 0 0 26px 6px rgba(250,204,21,.7); }
+  .galeria.cerrada { border-style: solid; background: repeating-linear-gradient(-18deg, transparent 0 26px, #9A6B43 26px 46px, #4A2E1A 46px 49px), radial-gradient(ellipse at 50% 70%, #000 0 40%, #1F150F 80%); }
+  .galeria.cerrada .gal-titulo, .galeria.cerrada .gal-pie { background: #FFF7EB; padding: 6px 10px; border-radius: 4px; border: 3px solid #4A2E1A; }
+
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div id="controles">
+  <button id="btnSonido" aria-label="Silenciar" title="Silenciar">🔊</button>
+  <button id="btnFullscreen" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
+</div>
+<div id="confeti"></div>
+<div class="techo-cueva" aria-hidden="true"></div>
+
+<!-- ============ PANTALLA DE INICIO ============ -->
+<section id="sInicio" class="pantalla activa">
+  <h1>La Mina de las Tablas</h1>
+  <div class="portada" aria-hidden="true">
+    <div class="portada-minero"></div>
+    <div class="antorcha"></div>
+    <div class="tunel"><div class="cartel">× MINA ×</div></div>
+    <div class="antorcha"></div>
+    <div class="portada-carro"></div>
+    <div class="rieles"></div>
+  </div>
+  <p class="parpadeo">▶ ELIGE TU MINERO ◀</p>
+  <p class="lema">Excava galerías, saca gemas y conviértete en el mejor minero de las multiplicaciones.</p>
+  <div class="tarjeta">
+    <h3>¿Quién va a excavar?</h3>
+    <div id="listaPerfiles" class="fila"></div>
+    <div class="fila" style="margin-top:20px">
+      <input id="inputNombre" type="text" maxlength="20" placeholder="Escribe tu nombre" autocomplete="off">
+      <button id="btnEntrar" class="btn btn-principal">¡Entrar a la mina!</button>
+    </div>
+  </div>
+  <div class="fila">
+    <button id="btnModoEquipos" class="btn btn-secundario">👥 Modo equipos (pizarra)</button>
+    <button id="btnMaestro" class="btn btn-secundario btn-pequeno">⚙️ Panel del maestro</button>
+  </div>
+</section>
+
+<!-- ============ MAPA DE LA MINA ============ -->
+<section id="sMapa" class="pantalla">
+  <h2 id="mapaTitulo">Mina</h2>
+  <p class="suave" id="mapaAyuda">Toca las galerías que quieras excavar.</p>
+  <div id="galerias"></div>
+  <div class="leyenda">
+    <span><span class="celda nueva">·</span> sin explorar</span>
+    <span><span class="celda n0">·</span> roca (a repasar)</span>
+    <span><span class="celda n1">·</span> piedra (casi)</span>
+    <span><span class="celda n2">·</span> gema (dominada)</span>
+  </div>
+  <div class="fila">
+    <button id="btnExcavar" class="btn btn-principal">⛏️ ¡A excavar!</button>
+    <button id="btnCR" class="btn btn-secundario">⏱️ Contrarreloj</button>
+  </div>
+  <p class="suave" id="crAyuda"></p>
+  <button id="btnCambiar" class="btn btn-secundario btn-pequeno">🏠 Cambiar de minero</button>
+</section>
+
+<!-- ============ JUEGO ============ -->
+<section id="sJuego" class="pantalla">
+  <div id="cabeceraJuego"></div>
+  <div class="zona-juego">
+    <div class="col-pregunta">
+      <div id="escena" aria-hidden="true">
+        <div class="viga-techo"></div><div class="viga viga-izq"></div><div class="viga viga-der"></div>
+        <div class="antorcha izq"></div><div class="antorcha der"></div>
+        <div class="actores"><div id="minero"></div><div id="roca"></div></div>
+        <div class="rieles"></div>
+      </div>
+      <div class="tarjeta" id="zonaPregunta"></div>
+      <div id="mensaje" class="vacio"></div>
+      <div id="ayuda" hidden></div>
+    </div>
+    <div class="col-teclado">
+      <div id="teclado">
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+        <button data-k="borrar" class="borrar" aria-label="Borrar">⌫</button><button data-k="0">0</button><button data-k="ok" class="ok" aria-label="Comprobar">✔</button>
+      </div>
+      <div id="botonesVF" hidden>
+        <button class="btn-v" data-v="1">👍 Verdad</button>
+        <button class="btn-m" data-v="0">👎 Mentira</button>
+      </div>
+      <button id="btnAyuda">⛏️ Pico de ayuda</button>
+      <button id="btnSiguiente" class="btn btn-verde" hidden>Siguiente ▶</button>
+      <button id="btnSalir" class="btn btn-secundario btn-pequeno">🗺️ Salir</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FIN ============ -->
+<section id="sFin" class="pantalla">
+  <div id="finContenido" class="tarjeta" style="margin-top:60px"></div>
+  <div class="fila">
+    <button id="btnOtraVez" class="btn btn-principal">🔁 Jugar otra vez</button>
+    <button id="btnFinVolver" class="btn btn-secundario">🗺️ Volver al mapa</button>
+  </div>
+</section>
+
+<!-- ============ CONFIGURACIÓN MODO EQUIPOS ============ -->
+<section id="sEquipos" class="pantalla">
+  <h2>👥 Mina de la clase</h2>
+  <div class="tarjeta">
+    <h3>1. ¿Qué tablas vamos a excavar?</h3>
+    <div id="chipsTablasEquipos" class="fila"></div>
+  </div>
+  <div class="tarjeta">
+    <h3>2. Los equipos</h3>
+    <div id="listaEquipos" class="fila"></div>
+    <p class="suave" style="margin-top:10px">Cada equipo responde <b id="txtPregEquipo"></b> preguntas por ronda. Acierto sin ayuda: 2 💎 · con el pico: 1 💎.</p>
+  </div>
+  <div class="tarjeta" id="vetaEquiposConfig"></div>
+  <div class="fila">
+    <button id="btnEmpezarEquipos" class="btn btn-principal">⛏️ ¡Empezar ronda!</button>
+    <button id="btnEquiposVolver" class="btn btn-secundario btn-pequeno">🏠 Inicio</button>
+  </div>
+</section>
+
+<!-- ============ PANEL DEL MAESTRO ============ -->
+<section id="sMaestro" class="pantalla">
+  <h2>⚙️ Panel del maestro</h2>
+  <div class="tarjeta" id="maestroVeta"></div>
+  <div class="tarjeta" id="maestroPerfiles"></div>
+  <button id="btnMaestroVolver" class="btn btn-secundario">🏠 Volver al inicio</button>
+</section>
+
+<script>
+// =====================================================================
+// ============ CONFIGURACIÓN DEL DOCENTE ============
+// ✏️ Cambia aquí lo que quieras adaptar a tu clase.
+// =====================================================================
+const CONFIG = {
+  // ✏️ Orden en que se abren las galerías (tablas).
+  ordenTablas: [1, 2, 5, 10, 3, 4, 6, 9, 8, 7],
+  // ✏️ Cuántas galerías están abiertas al crear un minero nuevo (las primeras del orden).
+  galeriasIniciales: 4,
+  // ✏️ Pon true para que todas las tablas estén abiertas desde el principio.
+  todasAbiertas: false,
+  // ✏️ Multiplicaciones dominadas (💎) que necesita una tabla para abrir una galería nueva.
+  dominadasParaDesbloquear: 6,
+  // ✏️ Preguntas de cada expedición individual.
+  preguntasPorExpedicion: 10,
+  // Peso de aparición según el estado: [roca, piedra, gema]. Las rocas salen mucho más.
+  pesos: [6, 3, 1],
+  // ✏️ Frecuencia de cada tipo de pregunta (más número = sale más).
+  formatos: { directa: 5, inversa: 2, matriz: 1, vf: 2 },
+  // ✏️ Duración del contrarreloj en segundos.
+  segundosContrarreloj: 60,
+  // ✏️ Líneas de televisión retro sobre la pantalla (pon false si molestan en tu pizarra).
+  efectoTV: false,
+
+  // ✏️ MODO EQUIPOS (pizarra digital). Cambia nombres, iconos o colores, o añade/quita equipos.
+  equipos: [
+    { nombre: 'Rubí',      icono: '🔴', color: '#FCA5A5' },
+    { nombre: 'Zafiro',    icono: '🔵', color: '#93C5FD' },
+    { nombre: 'Esmeralda', icono: '🟢', color: '#86EFAC' },
+    { nombre: 'Topacio',   icono: '🟡', color: '#FDE68A' },
+  ],
+  preguntasPorEquipo: 3,
+  tablasEquiposPorDefecto: [2, 5, 10],
+  // ✏️ Meta cooperativa de la clase (se acumula entre sesiones) y su recompensa.
+  metaVeta: 200,
+  recompensaVeta: '¡10 minutos de juego libre en la próxima sesión!',
+
+  // ✏️ Mensajes que aparecen al acertar.
+  mensajesAcierto: ['✔️ ¡Gema conseguida!', '✔️ ¡Qué buen golpe de pico!', '✔️ ¡Brillante!', '✔️ ¡Eso es!', '✔️ ¡Minero experto!'],
+};
+// =====================================================================
+
+const $ = s => document.querySelector(s);
+const azar = arr => arr[Math.floor(Math.random() * arr.length)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function mostrar(id) {
+  document.querySelectorAll('.pantalla').forEach(p => p.classList.toggle('activa', p.id === id));
+  window.scrollTo(0, 0);
+}
+
+// ---------------- Guardado (localStorage con respaldo en memoria) ----------------
+const CLAVE = 'minaTablas_v1';
+let datos = { perfiles: {}, veta: { total: 0, celebrada: false, equipos: {} } };
+function cargar() {
+  try {
+    const t = localStorage.getItem(CLAVE);
+    if (t) {
+      const d = JSON.parse(t);
+      datos.perfiles = d.perfiles || {};
+      datos.veta = Object.assign({ total: 0, celebrada: false, equipos: {} }, d.veta || {});
+    }
+  } catch (e) { /* sin almacenamiento: se juega igual, pero no se guarda */ }
+}
+function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch (e) {} }
+
+// ---------------- Perfiles y estado de cada multiplicación ----------------
+let jugador = null;
+const perfil = () => datos.perfiles[jugador];
+function nuevoPerfil() {
+  return {
+    hechos: {},
+    abiertas: CONFIG.todasAbiertas ? [...CONFIG.ordenTablas] : CONFIG.ordenTablas.slice(0, CONFIG.galeriasIniciales),
+    gemas: 0,
+    record: 0,
+  };
+}
+function hecho(p, t, n) {
+  const k = t + 'x' + n;
+  if (!p.hechos[k]) p.hechos[k] = { nivel: 0, vistas: 0, fallos: 0 };
+  return p.hechos[k];
+}
+function nivelDe(p, t, n) { const h = p.hechos[t + 'x' + n]; return h ? h.nivel : 0; }
+function dominadas(p, t) { let c = 0; for (let n = 1; n <= 10; n++) if (nivelDe(p, t, n) === 2) c++; return c; }
+function comprobarDesbloqueos(p) {
+  if (CONFIG.todasAbiertas) { p.abiertas = [...CONFIG.ordenTablas]; return []; }
+  const nuevas = [];
+  const conseguidas = CONFIG.ordenTablas.filter(t => p.abiertas.includes(t) && dominadas(p, t) >= CONFIG.dominadasParaDesbloquear).length;
+  const objetivo = Math.min(CONFIG.ordenTablas.length, CONFIG.galeriasIniciales + conseguidas);
+  while (p.abiertas.length < objetivo) {
+    const sig = CONFIG.ordenTablas.find(t => !p.abiertas.includes(t));
+    if (sig === undefined) break;
+    p.abiertas.push(sig); nuevas.push(sig);
+  }
+  return nuevas;
+}
+
+// ---------------- Sonido (Web Audio API, se crea con el primer toque) ----------------
+let audioCtx = null, silencio = false;
+function tono(f1, f2, inicio, dur, tipo = 'sine', vol = 0.25) {
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.type = tipo;
+  osc.frequency.setValueAtTime(f1, inicio);
+  osc.frequency.exponentialRampToValueAtTime(f2, inicio + dur);
+  gain.gain.setValueAtTime(vol, inicio);
+  gain.gain.exponentialRampToValueAtTime(0.001, inicio + dur);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(inicio); osc.stop(inicio + dur);
+}
+function playSound(tipo) {
+  if (silencio) return;
+  try {
+    audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = audioCtx.currentTime;
+    // Sonidos de recreativa (ondas cuadradas y ruido)
+    if (tipo === 'clic') tono(900, 900, t, 0.03, 'square', 0.04);
+    if (tipo === 'golpe') { ruido(t, 0.08, 0.35, 2500); tono(160, 80, t, 0.1, 'square', 0.12); }
+    if (tipo === 'romper') ruido(t, 0.35, 0.3, 900);
+    if (tipo === 'success') { tono(988, 988, t, 0.08, 'square', 0.1); tono(1319, 1319, t + 0.08, 0.22, 'square', 0.1); }
+    if (tipo === 'error') { tono(1500, 1300, t, 0.07, 'square', 0.06); tono(200, 150, t + 0.05, 0.2, 'triangle', 0.25); }
+    if (tipo === 'win') [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tono(f, f, t + i * 0.11, i === 5 ? 0.4 : 0.1, 'square', 0.1));
+  } catch (e) {}
+}
+function ruido(inicio, dur, vol = 0.3, filtro = 1500) {
+  const n = Math.floor(audioCtx.sampleRate * dur);
+  const buf = audioCtx.createBuffer(1, n, audioCtx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = audioCtx.createBufferSource(); src.buffer = buf;
+  const f = audioCtx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(filtro, inicio);
+  const g = audioCtx.createGain(); g.gain.setValueAtTime(vol, inicio); g.gain.exponentialRampToValueAtTime(0.001, inicio + dur);
+  src.connect(f).connect(g).connect(audioCtx.destination);
+  src.start(inicio); src.stop(inicio + dur);
+}
+$('#btnSonido').addEventListener('click', () => {
+  silencio = !silencio;
+  $('#btnSonido').textContent = silencio ? '🔇' : '🔊';
+  $('#btnSonido').setAttribute('aria-label', silencio ? 'Activar sonido' : 'Silenciar');
+});
+
+// ---------------- Pantalla completa ----------------
+const btnFS = $('#btnFullscreen');
+const raiz = document.documentElement;
+const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+if (!(raiz.requestFullscreen || raiz.webkitRequestFullscreen)) btnFS.hidden = true;
+btnFS.addEventListener('click', () => {
+  if (fsElement()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else (raiz.requestFullscreen || raiz.webkitRequestFullscreen).call(raiz);
+});
+function iconoFS() {
+  const activo = !!fsElement();
+  btnFS.textContent = activo ? '✖' : '⛶';
+  btnFS.setAttribute('aria-label', activo ? 'Salir de pantalla completa' : 'Pantalla completa');
+}
+document.addEventListener('fullscreenchange', iconoFS);
+document.addEventListener('webkitfullscreenchange', iconoFS);
+
+// ---------------- Confeti ----------------
+const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confeti(n = 30) {
+  if (sinMovimiento) return;
+  const cont = $('#confeti');
+  const colores = ['#22B8CF', '#F87171', '#FACC15', '#86EFAC', '#C4B5FD', '#FB923C'];
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div');
+    d.className = 'papel';
+    d.style.left = Math.random() * 100 + 'vw';
+    d.style.background = azar(colores);
+    d.style.animationDelay = Math.random() * 0.4 + 's';
+    cont.appendChild(d);
+    setTimeout(() => d.remove(), 2200);
+  }
+}
+
+// =====================================================================
+// GRÁFICOS ARCADE · pixel art dibujado con SVG (cada letra es un color)
+// =====================================================================
+const PALETA = {
+  Y: '#FACC15', L: '#FEF9C3', K: '#1F1A17', S: '#F2B98C', E: '#1F2937', P: '#B45309',
+  O: '#F97316', H: '#FDE68A', N: '#6B4423', G: '#6B7280', s: '#D1D5DB', D: '#8B5E3C',
+  C: '#22D3EE', W: '#FFFFFF', T: '#0E7490', g: '#67E8F9',
+  w: '#A47148', r: '#4A2E1A', m: '#3F3F46', R: '#EF4444',
+  a: '#7C8592', b: '#A3ABB7', c: '#4B5563',
+};
+const SPR = {
+  MINERO: [
+    '......YYYY......',
+    '....YYYYYYYLL...',
+    '...YYYYYYYYYLL..',
+    '...KKKKKKKKKK...',
+    '....SSSSSSSS....',
+    '....SSSESSES....',
+    '....SSSSSSSS....',
+    '.....SSSSPPS....',
+    '......SSSS......',
+    '....OOOOOOOO....',
+    '...OOOOOOOOOO...',
+    '...OHHHHHHHHO...',
+    '...OOOOOOOOOOS..',
+    '...SOOOOOOOO....',
+    '....NNNNNNNN....',
+    '....NNNNNNNN....',
+    '....NNN..NNN....',
+    '....NNN..NNN....',
+    '...KKKK..KKKK...',
+    '...KKKK..KKKK...',
+  ],
+  PICO: [
+    '.GGGGGGGGG.',
+    'GGs..D..sGG',
+    'G....D....G',
+    '.....D.....',
+    '.....D.....',
+    '.....D.....',
+    '.....D.....',
+    '.....D.....',
+  ],
+  ROCA: [
+    '....bbbbbb....',
+    '..bbaaaaaabb..',
+    '.baaaaacaaaab.',
+    'baaacaaaaaaaab',
+    'baaaaaaagaaaab',
+    'baaaaaaggaaacb',
+    'bacaaaaaaaaaab',
+    'baaaaacaaaaaab',
+    '.baaaaaaaacaab',
+    '.bcaaaaaaaaab.',
+    '..bbaaaaaabb..',
+    '....cccccc....',
+  ],
+  GRIETAS: [
+    '..............',
+    '..............',
+    '......K.......',
+    '.....KK.......',
+    '......K.K.....',
+    '.......K......',
+    '......KK......',
+    '.....K..K.....',
+    '....K....K....',
+  ],
+  GEMA: [
+    '..TCCCT..',
+    '.CWCCCCC.',
+    'TWCCCCCCT',
+    '.TCCCCCT.',
+    '..TCCCT..',
+    '...TCT...',
+    '....T....',
+  ],
+  PILA: [
+    '...gCg.CgC....',
+    '.CgCTCgCTgCgC.',
+  ],
+  CARRO: [
+    '..............',
+    '..............',
+    'rrrrrrrrrrrrrr',
+    'rwwrwwwrwwwrwr',
+    'rwwwwwwwwwwwwr',
+    '.rwwwwwwwwwwr.',
+    '.rrrrrrrrrrrr.',
+    '..mm......mm..',
+    '.msm......msm.',
+    '..mm......mm..',
+  ],
+  LLAMA: [
+    '..Y..',
+    '.YOY.',
+    'YOROY',
+    '.ORO.',
+  ],
+  MANGO: [
+    '.....', '.....', '.....', '.....',
+    '.www.',
+    '..r..', '..r..', '..r..', '..r..', '..r..', '..r..',
+  ],
+};
+const TONOS_ROCA = [
+  { a: '#7C8592', b: '#A3ABB7', c: '#4B5563' },
+  { a: '#8D6E5A', b: '#B08C74', c: '#5E4636' },
+  { a: '#7A6F8F', b: '#A096B5', c: '#4E4563' },
+];
+function pixeles(mapa, pal = PALETA) {
+  let r = '';
+  mapa.forEach((fila, y) => [...fila].forEach((ch, x) => {
+    if (ch !== '.' && pal[ch]) r += `<rect x="${x}" y="${y}" width="1.03" height="1.03" fill="${pal[ch]}"/>`;
+  }));
+  return r;
+}
+function svgMinero(clase = '') {
+  return `<svg class="sprite-minero ${clase}" viewBox="0 0 16 20" width="96" height="120" shape-rendering="crispEdges">
+    <polygon class="haz" points="13,1 34,3 34,15" fill="rgba(254,240,138,.22)"/>
+    <g>${pixeles(SPR.MINERO)}</g>
+    <g class="pico-anim"><g transform="translate(8,5)">${pixeles(SPR.PICO)}</g></g>
+  </svg>`;
+}
+function svgRoca(tono) {
+  const pal = Object.assign({}, PALETA, TONOS_ROCA[tono]);
+  return `<svg viewBox="0 0 14 12" width="112" height="96" shape-rendering="crispEdges"><g>${pixeles(SPR.ROCA, pal)}</g><g class="grietas">${pixeles(SPR.GRIETAS)}</g></svg>`;
+}
+function svgGema(w = 54) {
+  return `<svg viewBox="0 0 9 7" width="${w}" height="${Math.round(w * 7 / 9)}" shape-rendering="crispEdges">${pixeles(SPR.GEMA)}</svg>`;
+}
+function svgCarro(lleno) {
+  return `<svg viewBox="0 0 14 10" width="56" height="40" shape-rendering="crispEdges">${lleno ? pixeles(SPR.PILA) : ''}${pixeles(SPR.CARRO)}</svg>`;
+}
+function svgAntorcha() {
+  return `<svg viewBox="0 0 5 11" width="30" height="66" shape-rendering="crispEdges" style="overflow:visible"><g class="llama">${pixeles(SPR.LLAMA)}</g>${pixeles(SPR.MANGO)}</svg>`;
+}
+function viaHTML(fraccion, lleno) {
+  return `<div class="via"><span class="meta-via">🏁</span><div class="carro" style="left:calc(${fraccion * 100}% - ${fraccion * 56}px)">${svgCarro(lleno)}</div></div>`;
+}
+function finEscena() {
+  return `<div class="fin-escena" aria-hidden="true">${svgMinero('salta')}<span class="gema-gira">${svgGema(70)}</span></div>`;
+}
+
+// ---------------- Roca, golpes y partículas ----------------
+let tonoRoca = 0;
+function nuevaRoca() {
+  const r = $('#roca');
+  if (!r) return;
+  tonoRoca = Math.floor(Math.random() * TONOS_ROCA.length);
+  r.className = '';
+  r.innerHTML = svgRoca(tonoRoca);
+  void r.offsetWidth;
+  r.className = 'aparece';
+}
+function particula(clase, x, y) {
+  const d = document.createElement('div');
+  d.className = clase;
+  d.style.left = x + 'px'; d.style.top = y + 'px';
+  $('#escena').appendChild(d);
+  setTimeout(() => d.remove(), 1200);
+  return d;
+}
+function lanzar(clase, x, y, n, dMin, dMax, colores) {
+  if (sinMovimiento) return;
+  for (let i = 0; i < n; i++) {
+    const ang = Math.random() * Math.PI * 2, dist = dMin + Math.random() * (dMax - dMin);
+    const d = particula(clase, x, y);
+    if (colores) d.style.background = azar(colores);
+    d.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+    d.style.setProperty('--dy', Math.sin(ang) * dist - 20 + 'px');
+  }
+}
+function textoFlotante(txt, x, y, clase = '') { particula('flotante ' + clase, x, y).textContent = txt; }
+
+// Animación del picotazo: acierto = la roca se rompe y sale la gema; fallo = ¡CLANK!
+function animarGolpe(acierto, gemas = 0) {
+  const pico = $('#escena .pico-anim'), roca = $('#roca');
+  if (!pico || !roca) { playSound(acierto ? 'success' : 'error'); return; }
+  pico.classList.remove('golpea'); void pico.getBoundingClientRect(); pico.classList.add('golpea');
+  setTimeout(() => {
+    const esc = $('#escena').getBoundingClientRect(), r = roca.getBoundingClientRect();
+    const x = r.left - esc.left, y = r.top - esc.top, cx = x + r.width / 2, cy = y + r.height / 2;
+    playSound('golpe');
+    if (acierto) {
+      roca.className = 'rompe';
+      playSound('romper');
+      const t = TONOS_ROCA[tonoRoca];
+      lanzar('frag', cx - 6, cy - 6, 14, 50, 120, [t.a, t.b, t.c]);
+      if (gemas > 0) {
+        if (!sinMovimiento) particula('gema-sale', cx, cy).innerHTML = svgGema(60);
+        textoFlotante(`+${gemas} 💎`, cx + 30, y + 10);
+      }
+      setTimeout(() => playSound('success'), 120);
+    } else {
+      roca.className = ''; void roca.offsetWidth; roca.className = 'tiembla';
+      lanzar('chispa', x + 10, y + r.height * 0.35, 10, 20, 50);
+      textoFlotante('¡CLANK!', x - 20, y);
+      playSound('error');
+    }
+  }, sinMovimiento ? 0 : 260);
+}
+
+function prepararEscenas() {
+  $('#minero').innerHTML = svgMinero();
+  document.querySelectorAll('.antorcha').forEach(a => a.innerHTML = svgAntorcha());
+  $('.portada-minero').innerHTML = svgMinero();
+  $('.portada-carro').innerHTML = svgCarro(true);
+  nuevaRoca();
+  if (CONFIG.efectoTV) document.body.classList.add('tv');
+}
+
+// =====================================================================
+// INICIO
+// =====================================================================
+function pintarInicio() {
+  const nombres = Object.keys(datos.perfiles).sort((a, b) => a.localeCompare(b, 'es'));
+  const c = $('#listaPerfiles');
+  c.innerHTML = '';
+  if (!nombres.length) c.innerHTML = '<p class="suave">Todavía no hay mineros. ¡Escribe tu nombre para empezar!</p>';
+  nombres.forEach(n => {
+    const b = document.createElement('button');
+    b.className = 'btn btn-secundario btn-pequeno';
+    b.textContent = '⛏️ ' + n;
+    b.addEventListener('click', () => entrar(n));
+    c.appendChild(b);
+  });
+}
+function entrar(nombre) {
+  nombre = (nombre || '').trim().slice(0, 20);
+  const inp = $('#inputNombre');
+  if (!nombre) { inp.classList.remove('agitar'); void inp.offsetWidth; inp.classList.add('agitar'); inp.focus(); return; }
+  const existente = Object.keys(datos.perfiles).find(k => k.toLowerCase() === nombre.toLowerCase());
+  if (existente) nombre = existente;
+  else { datos.perfiles[nombre] = nuevoPerfil(); guardar(); }
+  jugador = nombre;
+  inp.value = '';
+  seleccion = new Set();
+  playSound('clic');
+  pintarMapa();
+  mostrar('sMapa');
+}
+$('#btnEntrar').addEventListener('click', () => entrar($('#inputNombre').value));
+$('#inputNombre').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(e.target.value); });
+$('#btnModoEquipos').addEventListener('click', () => { pintarConfigEquipos(); mostrar('sEquipos'); });
+$('#btnMaestro').addEventListener('click', () => { pintarMaestro(); mostrar('sMaestro'); });
+
+// =====================================================================
+// MAPA DE GALERÍAS
+// =====================================================================
+let seleccion = new Set();
+function pintarMapa() {
+  const p = perfil();
+  $('#mapaTitulo').textContent = '⛏️ Mina de ' + jugador;
+  const cont = $('#galerias');
+  cont.innerHTML = '';
+  CONFIG.ordenTablas.forEach(t => {
+    const abierta = p.abiertas.includes(t);
+    const dom = dominadas(p, t);
+    let celdas = '';
+    for (let n = 1; n <= 10; n++) {
+      const h = p.hechos[t + 'x' + n];
+      const cls = !h || h.vistas === 0 ? 'nueva' : 'n' + h.nivel;
+      celdas += `<span class="celda ${cls}">×${n}</span>`;
+    }
+    const b = document.createElement('button');
+    b.className = 'galeria' + (abierta ? '' : ' cerrada') + (seleccion.has(t) ? ' sel' : '');
+    b.innerHTML = abierta
+      ? `<div class="gal-titulo">${seleccion.has(t) ? '✅' : '⛏️'} Tabla del ${t}</div><div class="celdas">${celdas}</div><div class="gal-pie">${dom}/10 💎 dominadas${dom === 10 ? ' · ⏱️ contrarreloj' : ''}</div>`
+      : `<div class="gal-titulo">🔒 Tabla del ${t}</div><div class="gal-pie">Galería cerrada. Se abre cuando consigues ${CONFIG.dominadasParaDesbloquear} 💎 en otra tabla.</div>`;
+    b.setAttribute('aria-pressed', seleccion.has(t));
+    if (abierta) b.addEventListener('click', () => {
+      seleccion.has(t) ? seleccion.delete(t) : seleccion.add(t);
+      playSound('clic');
+      pintarMapa();
+    });
+    cont.appendChild(b);
+  });
+  $('#btnExcavar').disabled = seleccion.size === 0;
+  $('#mapaAyuda').textContent = seleccion.size === 0
+    ? 'Toca las galerías que quieras excavar.'
+    : `Has elegido ${seleccion.size} ${seleccion.size === 1 ? 'galería' : 'galerías'}.`;
+  const crTablas = [...seleccion].filter(t => dominadas(p, t) === 10);
+  $('#btnCR').disabled = crTablas.length === 0;
+  $('#btnCR').textContent = crTablas.length ? '⏱️ Contrarreloj' : '⏱️ Contrarreloj 🔒';
+  $('#crAyuda').textContent = crTablas.length
+    ? `Contrarreloj con: tabla del ${crTablas.join(', ')}. Tu récord: ${p.record || 0} 💎`
+    : 'El contrarreloj se abre cuando dominas una tabla entera (10 💎) y la eliges.';
+}
+$('#btnExcavar').addEventListener('click', empezarExpedicion);
+$('#btnCR').addEventListener('click', empezarContrarreloj);
+$('#btnCambiar').addEventListener('click', () => { jugador = null; pintarInicio(); mostrar('sInicio'); });
+
+// =====================================================================
+// MOTOR DEL JUEGO
+// =====================================================================
+let juego = null, entrada = '', bloqueado = false, temporizador = null;
+
+function elegirPonderado(tablas, p, ultimo) {
+  const cand = [];
+  tablas.forEach(t => {
+    for (let n = 1; n <= 10; n++) {
+      if (t + 'x' + n === ultimo && tablas.length * 10 > 1) continue;
+      cand.push({ t, n, w: CONFIG.pesos[nivelDe(p, t, n)] });
+    }
+  });
+  let r = Math.random() * cand.reduce((s, c) => s + c.w, 0);
+  for (const c of cand) { r -= c.w; if (r <= 0) return c; }
+  return cand[cand.length - 1];
+}
+function elegirSinRepetir(tablas) {
+  let libres = [];
+  tablas.forEach(t => { for (let n = 1; n <= 10; n++) if (!juego.usados.has(t + 'x' + n)) libres.push({ t, n }); });
+  if (!libres.length) { juego.usados.clear(); return elegirSinRepetir(tablas); }
+  const h = azar(libres);
+  juego.usados.add(h.t + 'x' + h.n);
+  return h;
+}
+function elegirFormato() {
+  const f = CONFIG.formatos;
+  let r = Math.random() * Object.values(f).reduce((s, v) => s + v, 0);
+  for (const k in f) { r -= f[k]; if (r <= 0) return k; }
+  return 'directa';
+}
+function distractor(t, n) {
+  const p = t * n;
+  const ops = [p + t, p - t, p + 1, p - 1, p + 2, p - 2, p + 10, p - 10];
+  if (p >= 10) { const inv = parseInt(String(p).split('').reverse().join(''), 10); ops.push(inv); }
+  const validas = ops.filter(v => v > 0 && v !== p);
+  return azar(validas);
+}
+
+function nuevaActual(t, n, formato) {
+  const a = { t, n, p: t * n, formato, intentos: 0, ayuda: false, resuelta: false, contada: false };
+  if (formato === 'vf') a.mostrado = Math.random() < 0.5 ? a.p : distractor(t, n);
+  return a;
+}
+
+// ---------------- Expedición individual ----------------
+function empezarExpedicion() {
+  juego = { modo: 'individual', tablas: [...seleccion], total: CONFIG.preguntasPorExpedicion, indice: 0, gemas: 0, pendientes: [], ultimo: null, nuevasDominadas: [], aRepasar: new Set() };
+  playSound('clic');
+  mostrar('sJuego');
+  siguientePregunta();
+}
+function siguientePregunta() {
+  if (juego.indice >= juego.total) return terminar();
+  let h;
+  if (juego.modo === 'equipos') {
+    h = elegirSinRepetir(juego.tablas);
+  } else {
+    const i = juego.pendientes.findIndex(x => x.en <= juego.indice);
+    h = i >= 0 ? juego.pendientes.splice(i, 1)[0] : elegirPonderado(juego.tablas, perfil(), juego.ultimo);
+  }
+  juego.ultimo = h.t + 'x' + h.n;
+  juego.actual = nuevaActual(h.t, h.n, elegirFormato());
+  pintarPregunta();
+}
+function reencolar(a) {
+  if (juego.pendientes.some(x => x.t === a.t && x.n === a.n)) return;
+  juego.pendientes.push({ t: a.t, n: a.n, en: juego.indice + 3 });
+}
+function avanzar() { juego.indice++; siguientePregunta(); }
+
+// ---------------- Pintado de la pregunta ----------------
+function vetaHTML() {
+  const pct = Math.min(100, datos.veta.total / CONFIG.metaVeta * 100);
+  return `<div class="barra"><div class="barra-relleno" style="width:${pct}%"></div><div class="barra-texto">Veta de la clase: ${datos.veta.total} / ${CONFIG.metaVeta} 💎</div></div>`;
+}
+function pintarCabecera() {
+  const cab = $('#cabeceraJuego');
+  if (juego.modo === 'individual') {
+    cab.innerHTML = `<span>⛏️ ${esc(jugador)}</span><span>Pregunta ${juego.indice + 1} de ${juego.total}</span><span>💎 ${juego.gemas}</span>${viaHTML(juego.indice / juego.total, juego.gemas > 0)}`;
+  } else if (juego.modo === 'contrarreloj') {
+    cab.innerHTML = `<span>⏱️ <b id="crTiempo">${Math.ceil(restante() / 1000)}</b> s</span><span>💎 ${juego.aciertos}</span><span>Tu récord: ${perfil().record || 0}</span>
+      <div class="barra" id="barraTiempo"><div class="barra-relleno" style="width:${restante() / (CONFIG.segundosContrarreloj * 1000) * 100}%"></div></div>`;
+  } else {
+    const eq = CONFIG.equipos[juego.indice % CONFIG.equipos.length];
+    cab.innerHTML = `<span class="turno" style="background:${eq.color}">${eq.icono} Turno: Equipo ${esc(eq.nombre)}</span><span>Pregunta ${juego.indice + 1} de ${juego.total}</span>${vetaHTML()}${viaHTML(juego.indice / juego.total, juego.puntos.some(x => x > 0))}`;
+  }
+}
+function rejilla(t, filas, corte, clase = '') {
+  let h = `<div class="rejilla ${clase}" style="grid-template-columns:repeat(${t}, auto)">`;
+  for (let f = 0; f < filas; f++) for (let c = 0; c < t; c++) h += `<span class="punto ${clase === 'grande' ? 'g' : (f < corte ? 'a' : 'b')}"></span>`;
+  return h + '</div>';
+}
+function pintarPregunta() {
+  const a = juego.actual;
+  entrada = '';
+  nuevaRoca();
+  pintarCabecera();
+  let html = '';
+  if (a.formato === 'directa') {
+    html = `<div class="consigna">¿Cuánto es?</div><div class="operacion">${a.t} × ${a.n} = <span class="hueco" id="respuesta">?</span></div>`;
+  } else if (a.formato === 'inversa') {
+    html = `<div class="consigna">¿Qué número falta?</div><div class="operacion">${a.t} × <span class="hueco" id="respuesta">?</span> = ${a.p}</div>`;
+  } else if (a.formato === 'matriz') {
+    html = `<div class="consigna">Hay <b>${a.n}</b> ${a.n === 1 ? 'fila' : 'filas'} con <b>${a.t}</b> ${a.t === 1 ? 'gema' : 'gemas'} cada una. ¿Cuántas gemas hay?</div>
+      <div style="display:flex;justify-content:center">${rejilla(a.t, a.n, a.n, 'grande')}</div>
+      <div class="operacion mediana">Total: <span class="hueco" id="respuesta">?</span></div>`;
+  } else {
+    html = `<div class="consigna">¿Es <b>verdad</b> o <b>mentira</b>?</div><div class="operacion">${a.t} × ${a.n} = ${a.mostrado}</div>`;
+  }
+  $('#zonaPregunta').innerHTML = html;
+  $('#teclado').hidden = a.formato === 'vf';
+  $('#botonesVF').hidden = a.formato !== 'vf';
+  $('#btnAyuda').hidden = juego.modo === 'contrarreloj';
+  $('#btnAyuda').disabled = false;
+  $('#btnSiguiente').hidden = true;
+  $('#ayuda').hidden = true;
+  $('#ayuda').innerHTML = '';
+  mensaje('', '');
+}
+function pintarEntrada() { const r = $('#respuesta'); if (r) { r.textContent = entrada || '?'; r.classList.remove('ok', 'ko'); } }
+function marcarHueco(cls, texto) {
+  const r = $('#respuesta');
+  if (!r) return;
+  if (texto !== undefined) r.textContent = texto;
+  r.classList.remove('ok', 'ko'); void r.offsetWidth; r.classList.add(cls);
+}
+function mensaje(cls, txt) { const m = $('#mensaje'); m.className = cls || 'vacio'; m.textContent = txt; }
+
+// ---------------- Pico de ayuda (estrategias, no soluciones) ----------------
+function htmlAyuda(a) {
+  const { t, n, p } = a;
+  let h = '<div class="ayuda-titulo">⛏️ Pico de ayuda</div>';
+  if (a.formato === 'inversa') {
+    let chips = '';
+    for (let k = 1; k * t <= p; k++) chips += `<span class="chip-salto">${k * t}</span>`;
+    return h + `<p>Cuenta de <b>${t}</b> en <b>${t}</b> hasta llegar a <b>${p}</b>. ¿Cuántos saltos has dado?</p><div class="saltos">${chips}</div>`;
+  }
+  if (n === 1) return h + `<p>Si tienes el <b>${t}</b> solo <b>1 vez</b>… ¡tienes el mismo número!</p>` + rejilla(t, 1, 1);
+  if (n === 10) {
+    let barras = '';
+    for (let i = 0; i < t; i++) barras += `<div class="barra-decena">${'<span></span>'.repeat(10)}</div>`;
+    return h + `<p>${t} × 10 son <b>${t} ${t === 1 ? 'decena' : 'decenas'}</b>. ¿Cuántas unidades son ${t} ${t === 1 ? 'decena' : 'decenas'}?</p><div class="decenas">${barras}</div>`;
+  }
+  if (n <= 5) {
+    return h + `<p>${t} × ${n} es sumar el <b>${t}</b> ${n} veces:</p><div class="suma">${Array(n).fill(t).join(' + ')} = ?</div>` + rejilla(t, n, n);
+  }
+  const r = n - 5;
+  return h + `<p>Parte la multiplicación en dos trozos más fáciles:</p>
+    <div class="descomp"><span class="trozo a">${t} × 5 = ${t * 5}</span><span>+</span><span class="trozo b">${t} × ${r} = ${t * r}</span></div>
+    <div class="suma">${t * 5} + ${t * r} = ?</div>` + rejilla(t, n, 5);
+}
+function abrirAyuda() {
+  const a = juego.actual;
+  if (!a || juego.modo === 'contrarreloj') return;
+  a.ayuda = true;
+  $('#ayuda').innerHTML = htmlAyuda(a);
+  $('#ayuda').hidden = false;
+  $('#btnAyuda').disabled = true;
+}
+$('#btnAyuda').addEventListener('click', () => {
+  if (bloqueado || !juego || !juego.actual || juego.actual.resuelta) return;
+  playSound('clic');
+  abrirAyuda();
+});
+
+// ---------------- Comprobación de respuestas ----------------
+function comprobar(valor) {
+  if (bloqueado || !juego) return;
+  const a = juego.actual;
+  if (!a || a.resuelta) return;
+  const ok = a.formato === 'vf' ? (valor === (a.mostrado === a.p))
+           : a.formato === 'inversa' ? valor === a.n
+           : valor === a.p;
+
+  if (juego.modo === 'contrarreloj') return comprobarCR(ok);
+
+  let p = null, h = null;
+  if (juego.modo === 'individual') {
+    p = perfil(); h = hecho(p, a.t, a.n);
+    if (!a.contada) { h.vistas++; a.contada = true; }
+  }
+  const eq = juego.modo === 'equipos' ? juego.indice % CONFIG.equipos.length : null;
+
+  if (ok) {
+    a.resuelta = true;
+    const limpio = !a.ayuda && a.intentos === 0;
+    marcarHueco('ok');
+    if (juego.modo === 'individual') {
+      if (limpio) {
+        const tope = a.formato === 'vf' ? 1 : 2;   // con verdadero/falso no se llega a gema
+        const antes = h.nivel;
+        if (h.nivel < tope) h.nivel++;
+        if (antes < 2 && h.nivel === 2) juego.nuevasDominadas.push(`${a.t} × ${a.n}`);
+        juego.gemas++; p.gemas++;
+        mensaje('ok', azar(CONFIG.mensajesAcierto) + ' +1 💎');
+      } else {
+        reencolar(a);
+        mensaje('ok', '✔️ ¡Conseguido con el pico! Volverá a salir para que la saques tú solo.');
+      }
+    } else {
+      const g = limpio ? 2 : 1;
+      juego.puntos[eq] += g;
+      datos.veta.total += g;
+      const nombre = CONFIG.equipos[eq].nombre;
+      datos.veta.equipos[nombre] = (datos.veta.equipos[nombre] || 0) + g;
+      mensaje('ok', `${azar(CONFIG.mensajesAcierto)} +${g} 💎 para ${nombre}`);
+    }
+    guardar();
+    pintarCabecera();
+    animarGolpe(true, juego.modo === 'equipos' ? (limpio ? 2 : 1) : (limpio ? 1 : 0));
+    bloqueado = true;
+    setTimeout(() => { bloqueado = false; avanzar(); }, limpio ? 1300 : 2300);
+  } else {
+    a.intentos++;
+    if (juego.modo === 'individual') {
+      h.nivel = 0; h.fallos++;
+      juego.aRepasar.add(`${a.t} × ${a.n}`);
+      guardar();
+    }
+    animarGolpe(false);
+    if (a.formato !== 'vf' && a.intentos === 1) {
+      marcarHueco('ko');
+      mensaje('ko', a.ayuda ? '❌ Todavía no. Mira bien la ayuda y prueba otra vez.' : '❌ Todavía no. ¡Usa el pico de ayuda y vuelve a intentarlo!');
+      abrirAyuda();
+      bloqueado = true;
+      setTimeout(() => { bloqueado = false; entrada = ''; pintarEntrada(); }, 900);
+    } else {
+      a.resuelta = true;
+      let sol;
+      if (a.formato === 'vf') sol = a.mostrado === a.p ? `Era verdad: ${a.t} × ${a.n} = ${a.p}` : `Era mentira: ${a.t} × ${a.n} = ${a.p}, no ${a.mostrado}`;
+      else sol = `La respuesta era: ${a.t} × ${a.n} = ${a.p}`;
+      marcarHueco('ko', a.formato === 'inversa' ? a.n : a.p);
+      mensaje('ko', '❌ ' + sol + '. ¡La próxima la sacas!');
+      if (juego.modo === 'individual') reencolar(a);
+      abrirAyuda();
+      $('#btnSiguiente').hidden = false;
+    }
+  }
+}
+$('#btnSiguiente').addEventListener('click', () => { if (!bloqueado) { playSound('clic'); avanzar(); } });
+
+// ---------------- Teclado en pantalla y teclado físico ----------------
+function teclear(d) {
+  if (bloqueado || !juego || !juego.actual || juego.actual.resuelta) return;
+  if (entrada.length >= 3) return;
+  entrada += d;
+  pintarEntrada();
+  playSound('clic');
+  // En contrarreloj se comprueba solo al escribir las cifras necesarias
+  if (juego.modo === 'contrarreloj' && entrada.length === String(juego.actual.p).length) enviar();
+}
+function borrar() { if (bloqueado) return; entrada = entrada.slice(0, -1); pintarEntrada(); }
+function enviar() { if (entrada === '') return; comprobar(parseInt(entrada, 10)); }
+document.querySelectorAll('#teclado button').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.k;
+  if (k === 'borrar') borrar(); else if (k === 'ok') enviar(); else teclear(k);
+}));
+document.querySelectorAll('#botonesVF button').forEach(b => b.addEventListener('click', () => comprobar(b.dataset.v === '1')));
+document.addEventListener('keydown', e => {
+  if (!$('#sJuego').classList.contains('activa') || !juego || !juego.actual) return;
+  const a = juego.actual;
+  if (e.key === 'Enter' && a.resuelta && !$('#btnSiguiente').hidden) { avanzar(); return; }
+  if (a.formato === 'vf') {
+    if (e.key === 'v' || e.key === 'V') comprobar(true);
+    if (e.key === 'm' || e.key === 'M') comprobar(false);
+    return;
+  }
+  if (/^[0-9]$/.test(e.key)) teclear(e.key);
+  else if (e.key === 'Backspace') { e.preventDefault(); borrar(); }
+  else if (e.key === 'Enter') enviar();
+});
+$('#btnSalir').addEventListener('click', salirDelJuego);
+function salirDelJuego() {
+  clearInterval(temporizador);
+  bloqueado = false;
+  if (juego && juego.modo === 'equipos') { juego = null; pintarConfigEquipos(); mostrar('sEquipos'); }
+  else { juego = null; pintarMapa(); mostrar('sMapa'); }
+}
+
+// ---------------- Fin de expedición / ronda ----------------
+function terminar() {
+  if (juego.modo === 'equipos') return terminarEquipos();
+  const p = perfil();
+  const nuevas = comprobarDesbloqueos(p);
+  guardar();
+  playSound('win'); confeti(50);
+  const dom = juego.nuevasDominadas.length
+    ? `<h3>💎 Nuevas gemas dominadas</h3><div class="chips">${juego.nuevasDominadas.map(x => `<span class="chip gema">${x}</span>`).join('')}</div>` : '';
+  // Solo se muestran como rocas las que siguen sin dominar al acabar
+  const rocas = [...juego.aRepasar].filter(x => { const [t, n] = x.split(' × ').map(Number); return nivelDe(p, t, n) < 2; });
+  const rep = rocas.length
+    ? `<h3 style="margin-top:16px">🪨 Rocas para seguir picando</h3><div class="chips">${rocas.map(x => `<span class="chip roca">${x}</span>`).join('')}</div>` : '';
+  const gal = nuevas.length
+    ? `<p style="margin-top:16px;text-align:center"><b>🔓 ¡Nueva galería abierta: tabla del ${nuevas.join(' y del ')}!</b></p>` : '';
+  $('#finContenido').innerHTML = finEscena() + `<h2 style="margin-top:0">¡Expedición terminada!</h2>
+    <div class="resultado-grande">${juego.gemas} 💎</div>
+    <p style="text-align:center">de ${juego.total} preguntas</p>${dom}${rep}${gal}`;
+  $('#btnFinVolver').textContent = '🗺️ Volver al mapa';
+  mostrar('sFin');
+}
+$('#btnOtraVez').addEventListener('click', () => {
+  const modo = juego ? juego.modo : 'individual';
+  if (modo === 'equipos') empezarEquipos();
+  else if (modo === 'contrarreloj') empezarContrarreloj();
+  else empezarExpedicion();
+});
+$('#btnFinVolver').addEventListener('click', () => {
+  if (juego && juego.modo === 'equipos') { pintarConfigEquipos(); mostrar('sEquipos'); }
+  else { pintarMapa(); mostrar('sMapa'); }
+});
+
+// =====================================================================
+// CONTRARRELOJ (solo con tablas dominadas)
+// =====================================================================
+const restante = () => Math.max(0, juego.fin - Date.now());
+function empezarContrarreloj() {
+  const tablas = [...seleccion].filter(t => dominadas(perfil(), t) === 10);
+  if (!tablas.length) return;
+  juego = { modo: 'contrarreloj', tablas, aciertos: 0, ultimo: null, fin: Date.now() + CONFIG.segundosContrarreloj * 1000 };
+  playSound('clic');
+  mostrar('sJuego');
+  preguntaCR();
+  clearInterval(temporizador);
+  temporizador = setInterval(() => {
+    const ms = restante();
+    const t = $('#crTiempo'); if (t) t.textContent = Math.ceil(ms / 1000);
+    const b = $('#barraTiempo .barra-relleno'); if (b) b.style.width = (ms / (CONFIG.segundosContrarreloj * 1000) * 100) + '%';
+    if (ms <= 0) { clearInterval(temporizador); terminarCR(); }
+  }, 200);
+}
+function preguntaCR() {
+  if (restante() <= 0) return;
+  let h;
+  do { h = { t: azar(juego.tablas), n: 1 + Math.floor(Math.random() * 10) }; }
+  while (h.t + 'x' + h.n === juego.ultimo && juego.tablas.length * 10 > 1);
+  juego.ultimo = h.t + 'x' + h.n;
+  juego.actual = nuevaActual(h.t, h.n, 'directa');
+  pintarPregunta();
+}
+function comprobarCR(ok) {
+  const a = juego.actual;
+  a.resuelta = true;
+  bloqueado = true;
+  if (ok) {
+    juego.aciertos++;
+    animarGolpe(true, 1); marcarHueco('ok');
+    setTimeout(() => { bloqueado = false; preguntaCR(); }, 650);
+  } else {
+    animarGolpe(false); marcarHueco('ko', a.p);
+    mensaje('ko', `${a.t} × ${a.n} = ${a.p}`);
+    setTimeout(() => { bloqueado = false; preguntaCR(); }, 1000);
+  }
+}
+function terminarCR() {
+  bloqueado = false;
+  const p = perfil();
+  const nuevo = juego.aciertos > (p.record || 0);
+  if (nuevo) p.record = juego.aciertos;
+  guardar();
+  playSound('win'); if (nuevo) confeti(60);
+  $('#finContenido').innerHTML = finEscena() + `<h2 style="margin-top:0">⏱️ ¡Tiempo!</h2>
+    <div class="resultado-grande">${juego.aciertos} 💎</div>
+    <p style="text-align:center">en ${CONFIG.segundosContrarreloj} segundos</p>
+    <p style="text-align:center;margin-top:12px"><b>${nuevo ? '🏆 ¡Nuevo récord personal!' : `Tu récord es ${p.record}. ¡A por él!`}</b></p>`;
+  $('#btnFinVolver').textContent = '🗺️ Volver al mapa';
+  mostrar('sFin');
+}
+
+// =====================================================================
+// MODO EQUIPOS (cooperativo, para la pizarra digital)
+// =====================================================================
+let seleccionEquipos = new Set(CONFIG.tablasEquiposPorDefecto);
+function pintarConfigEquipos() {
+  const c = $('#chipsTablasEquipos');
+  c.innerHTML = '';
+  for (let t = 1; t <= 10; t++) {
+    const b = document.createElement('button');
+    b.className = 'chip-tabla' + (seleccionEquipos.has(t) ? ' sel' : '');
+    b.textContent = '×' + t;
+    b.setAttribute('aria-pressed', seleccionEquipos.has(t));
+    b.addEventListener('click', () => { seleccionEquipos.has(t) ? seleccionEquipos.delete(t) : seleccionEquipos.add(t); playSound('clic'); pintarConfigEquipos(); });
+    c.appendChild(b);
+  }
+  $('#listaEquipos').innerHTML = CONFIG.equipos.map(e => `<span class="chip" style="background:${e.color}">${e.icono} ${esc(e.nombre)}</span>`).join('');
+  $('#txtPregEquipo').textContent = CONFIG.preguntasPorEquipo;
+  $('#vetaEquiposConfig').innerHTML = `<h3>💎 Veta de la clase</h3>${vetaHTML()}<p class="suave" style="margin-top:10px">Si entre todos llegamos a ${CONFIG.metaVeta} 💎: ${esc(CONFIG.recompensaVeta)}</p>`;
+  $('#btnEmpezarEquipos').disabled = seleccionEquipos.size === 0;
+}
+function empezarEquipos() {
+  juego = { modo: 'equipos', tablas: [...seleccionEquipos], total: CONFIG.equipos.length * CONFIG.preguntasPorEquipo, indice: 0, usados: new Set(), puntos: CONFIG.equipos.map(() => 0), ultimo: null };
+  playSound('clic');
+  mostrar('sJuego');
+  siguientePregunta();
+}
+function terminarEquipos() {
+  const max = Math.max(1, ...juego.puntos);
+  const filas = CONFIG.equipos.map((e, i) =>
+    `<div class="equipo-fila"><span style="min-width:190px">${e.icono} ${esc(e.nombre)}</span><div class="barra"><div class="barra-relleno" style="width:${juego.puntos[i] / max * 100}%;background:${e.color}"></div></div><span>${juego.puntos[i]} 💎</span></div>`).join('');
+  const ronda = juego.puntos.reduce((s, v) => s + v, 0);
+  let premio = '';
+  if (datos.veta.total >= CONFIG.metaVeta && !datos.veta.celebrada) {
+    datos.veta.celebrada = true; guardar();
+    premio = `<p style="text-align:center;margin-top:16px;font-size:1.8rem"><b>🎉 ¡Veta completada! ${esc(CONFIG.recompensaVeta)}</b></p>`;
+    confeti(120);
+  } else confeti(40);
+  playSound('win');
+  $('#finContenido').innerHTML = finEscena() + `<h2 style="margin-top:0">¡Ronda terminada!</h2>
+    <div class="resultado-grande">+${ronda} 💎</div><p style="text-align:center">gemas que ha sacado la clase en esta ronda</p>
+    <div style="margin:18px 0">${vetaHTML()}</div>${filas}${premio}`;
+  $('#btnFinVolver').textContent = '👥 Configurar otra ronda';
+  mostrar('sFin');
+}
+$('#btnEmpezarEquipos').addEventListener('click', empezarEquipos);
+$('#btnEquiposVolver').addEventListener('click', () => { pintarInicio(); mostrar('sInicio'); });
+
+// =====================================================================
+// PANEL DEL MAESTRO
+// =====================================================================
+function pintarMaestro() {
+  $('#maestroVeta').innerHTML = `<h3>💎 Veta de la clase</h3>${vetaHTML()}
+    <div class="fila" style="margin-top:12px"><button id="btnResetVeta" class="btn-borrar">Reiniciar veta</button></div>`;
+  activarBorrado($('#btnResetVeta'), 'Reiniciar veta', () => { datos.veta = { total: 0, celebrada: false, equipos: {} }; guardar(); pintarMaestro(); });
+
+  const nombres = Object.keys(datos.perfiles).sort((a, b) => a.localeCompare(b, 'es'));
+  const cont = $('#maestroPerfiles');
+  if (!nombres.length) { cont.innerHTML = '<h3>Mineros</h3><p class="suave">Todavía no hay mineros.</p>'; return; }
+  cont.innerHTML = '<h3>Mineros</h3>';
+  nombres.forEach(nombre => {
+    const p = datos.perfiles[nombre];
+    const totalDom = CONFIG.ordenTablas.reduce((s, t) => s + dominadas(p, t), 0);
+    const rocas = Object.entries(p.hechos)
+      .filter(([, h]) => h.fallos > 0 && h.nivel < 2)
+      .sort((a, b) => b[1].fallos - a[1].fallos)
+      .slice(0, 6)
+      .map(([k, h]) => `${k.replace('x', ' × ')} (${h.fallos} ${h.fallos === 1 ? 'fallo' : 'fallos'})`);
+    const fila = document.createElement('div');
+    fila.className = 'perfil-panel';
+    fila.innerHTML = `<div class="datos"><b>⛏️ ${esc(nombre)}</b> · ${totalDom}/100 💎 dominadas · galerías abiertas: ${p.abiertas.length}/10 · récord contrarreloj: ${p.record || 0}<br>
+      <span style="color:#6B7280">🪨 Rocas: ${rocas.length ? rocas.join(', ') : 'ninguna por ahora'}</span></div>`;
+    const b = document.createElement('button');
+    b.className = 'btn-borrar';
+    b.textContent = 'Borrar minero';
+    activarBorrado(b, 'Borrar minero', () => { delete datos.perfiles[nombre]; guardar(); pintarMaestro(); });
+    fila.appendChild(b);
+    cont.appendChild(fila);
+  });
+}
+// Borrado en dos toques (sin ventanas emergentes)
+function activarBorrado(boton, texto, accion) {
+  let armado = false, t = null;
+  boton.addEventListener('click', () => {
+    if (!armado) {
+      armado = true; boton.classList.add('confirmar'); boton.textContent = '¿Seguro? Toca otra vez';
+      t = setTimeout(() => { armado = false; boton.classList.remove('confirmar'); boton.textContent = texto; }, 3000);
+    } else { clearTimeout(t); accion(); }
+  });
+}
+$('#btnMaestroVolver').addEventListener('click', () => { pintarInicio(); mostrar('sInicio'); });
+
+// ---------------- Arranque ----------------
+cargar();
+prepararEscenas();
+pintarInicio();
+</script>
+</body>
+</html>
