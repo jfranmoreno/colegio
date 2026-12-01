@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La regla de la H · 3º de Primaria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fondo: #FFF8F0;
+    --tarjeta: #FFFFFF;
+    --texto: #2D3142;
+    --suave: #6B7080;
+    --morado: #6C63D9;
+    --morado-claro: #ECEBFF;
+    --azul: #7EC8E3;
+    --azul-claro: #E4F5FB;
+    --verde: #3FAE6E;
+    --verde-claro: #DDF5E6;
+    --rojo: #E06666;
+    --rojo-claro: #FCE3E3;
+    --amarillo: #FFD166;
+    --amarillo-claro: #FFF4D6;
+    --rosa: #F7A8C4;
+    --naranja: #FFB37A;
+    --sombra: 0 6px 18px rgba(45, 49, 66, .12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Quicksand', 'Nunito', system-ui, sans-serif;
+    font-weight: 700;
+    background: var(--fondo);
+    background-image: radial-gradient(circle at 10% 20%, #FFEFD9 0 120px, transparent 121px),
+                      radial-gradient(circle at 90% 85%, #E9E7FF 0 160px, transparent 161px);
+    color: var(--texto);
+    touch-action: manipulation;
+    user-select: none; -webkit-user-select: none;
+    overflow-x: hidden;
+  }
+  h1, h2, .titulo-letra { font-family: 'Nunito', 'Quicksand', system-ui, sans-serif; font-weight: 900; }
+  button {
+    font: inherit; color: inherit; cursor: pointer; border: none;
+    min-width: 60px; min-height: 60px; border-radius: 18px;
+    transition: transform .12s, box-shadow .12s, background .2s;
+  }
+  button:active { transform: scale(0.96); }
+  button:disabled { cursor: default; opacity: .45; }
+  .h { color: var(--rojo); font-weight: 900; }
+
+  /* ---------- Barra superior ---------- */
+  .barra {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; background: rgba(255,248,240,.92);
+    backdrop-filter: blur(6px);
+  }
+  .barra .titulo-barra { flex: 1; text-align: center; font-size: 1.5rem; font-family: 'Nunito', sans-serif; font-weight: 900; }
+  .btn-icono {
+    width: 64px; height: 64px; font-size: 1.8rem;
+    background: var(--tarjeta); box-shadow: var(--sombra);
+  }
+  #btnHome[hidden] { display: inline-block; visibility: hidden; }
+
+  main { padding: 96px 20px 30px; max-width: 1280px; margin: 0 auto; }
+  .pantalla { display: none; animation: aparecer .35s ease; }
+  .pantalla.activa { display: block; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Menú ---------- */
+  .portada { text-align: center; margin-bottom: 26px; }
+  .portada h1 { font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1.05; }
+  .portada h1 .gran-h {
+    display: inline-block; background: var(--rojo); color: #fff; border-radius: 22px;
+    padding: 0 .3em; transform: rotate(-6deg); box-shadow: var(--sombra);
+    animation: flotar 3s ease-in-out infinite;
+  }
+  @keyframes flotar { 50% { transform: rotate(4deg) translateY(-6px); } }
+  .portada p { font-size: 1.5rem; color: var(--suave); margin-top: 10px; }
+  .grid-menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
+  .tarjeta-juego {
+    background: var(--tarjeta); box-shadow: var(--sombra); border-radius: 26px;
+    padding: 24px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    border-bottom: 8px solid var(--c, var(--azul));
+  }
+  .tarjeta-juego .ico { font-size: 3.6rem; }
+  .tarjeta-juego .nom { font-size: 1.7rem; font-family: 'Nunito', sans-serif; font-weight: 900; }
+  .tarjeta-juego .desc { font-size: 1.15rem; color: var(--suave); }
+  .tarjeta-juego .estrellas { font-size: 1.7rem; letter-spacing: 4px; }
+  .reset { display: block; margin: 28px auto 0; background: transparent; color: var(--suave); font-size: 1rem; text-decoration: underline; }
+
+  /* ---------- Elementos comunes ---------- */
+  .marcador { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+  .chip { background: var(--tarjeta); box-shadow: var(--sombra); border-radius: 999px; padding: 10px 22px; font-size: 1.5rem; }
+  .consigna { text-align: center; font-size: 1.7rem; margin-bottom: 18px; }
+  .caja {
+    background: var(--tarjeta); box-shadow: var(--sombra); border-radius: 28px; padding: 28px; text-align: center;
+  }
+  .palabra-grande { font-size: clamp(3rem, 8vw, 5.5rem); font-family: 'Nunito', sans-serif; font-weight: 900; letter-spacing: 2px; }
+  .emoji-grande { font-size: 4.5rem; line-height: 1.1; }
+  .btn-grande {
+    font-size: 1.8rem; padding: 18px 34px; background: var(--morado); color: #fff; box-shadow: 0 6px 0 #4C44B0;
+  }
+  .btn-grande:active { box-shadow: 0 2px 0 #4C44B0; transform: translateY(4px); }
+  .explica {
+    margin-top: 20px; border-radius: 22px; padding: 18px 22px; font-size: 1.5rem; display: none;
+    align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap;
+  }
+  .explica.ok { display: flex; background: var(--verde-claro); border: 3px solid var(--verde); }
+  .explica.ko { display: flex; background: var(--rojo-claro); border: 3px solid var(--rojo); }
+  .explica .icono-fb { font-size: 2.6rem; }
+  .explica .btn-sig { font-size: 1.5rem; padding: 12px 26px; background: var(--morado); color: #fff; }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 20%,60% { transform: translateX(-10px); } 40%,80% { transform: translateX(10px); } }
+  .rebote { animation: rebote .5s; }
+  @keyframes rebote { 40% { transform: scale(1.12); } }
+
+  /* ---------- Reglas ---------- */
+  .grid-reglas { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 20px; }
+  .regla {
+    background: var(--tarjeta); box-shadow: var(--sombra); border-radius: 24px; padding: 22px;
+    border-left: 12px solid var(--c);
+  }
+  .regla h3 { font-size: 1.6rem; display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .regla h3 span { font-size: 2.2rem; }
+  .ejemplos { display: flex; flex-wrap: wrap; gap: 10px; }
+  .ejemplo { font-size: 1.5rem; padding: 10px 18px; background: var(--fondo); border: 3px dashed #D9D4CC; }
+  .ejemplo .oculta-h { color: transparent; border-bottom: 4px solid var(--rojo); display: inline-block; min-width: .6em; }
+  .ejemplo.visto { border-style: solid; border-color: var(--verde); background: var(--verde-claro); }
+  .pista-reglas { text-align: center; font-size: 1.3rem; color: var(--suave); margin: -6px 0 18px; }
+
+  /* ---------- Arcade ---------- */
+  #zonaArcade {
+    position: relative; height: calc(100vh - 230px); min-height: 380px; overflow: hidden;
+    background: linear-gradient(#DFF3FB, #F4FBFE 70%, #E8F7EC);
+    border-radius: 28px; box-shadow: inset 0 0 0 4px #CDEAF4;
+  }
+  .gota {
+    position: absolute; top: 0; left: 0; font-size: clamp(1.6rem, 3vw, 2.3rem);
+    padding: 12px 22px; min-height: 64px; background: #fff; border: 4px solid var(--azul);
+    border-radius: 999px; box-shadow: var(--sombra); white-space: nowrap; will-change: transform;
+  }
+  .gota.bien { background: var(--verde-claro); border-color: var(--verde); }
+  .gota.mal { background: var(--rojo-claro); border-color: var(--rojo); }
+  .gota.fuera { transition: opacity .45s, scale .45s; opacity: 0; scale: 1.4; pointer-events: none; }
+  #avisoArcade {
+    position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+    background: #fff; border: 3px solid var(--rojo); border-radius: 18px; padding: 10px 20px;
+    font-size: 1.4rem; opacity: 0; transition: opacity .3s; pointer-events: none; white-space: nowrap;
+  }
+  #avisoArcade.visible { opacity: 1; }
+  #inicioArcade { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 20px; }
+  #inicioArcade p { font-size: 1.6rem; max-width: 720px; }
+
+  /* ---------- Verdadero / falso ---------- */
+  .botones-vf { display: flex; gap: 24px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
+  .btn-vf { font-size: 2rem; padding: 22px 40px; min-width: 260px; color: #fff; }
+  .btn-v { background: var(--verde); box-shadow: 0 6px 0 #2B8452; }
+  .btn-f { background: var(--rojo); box-shadow: 0 6px 0 #B44848; }
+  .enunciado { font-size: clamp(1.8rem, 3.6vw, 2.6rem); line-height: 1.3; }
+  .tipo-pregunta { display: inline-block; background: var(--amarillo-claro); border-radius: 999px; padding: 6px 18px; font-size: 1.2rem; margin-bottom: 14px; }
+
+  /* ---------- Letras ocultas ---------- */
+  .huecos { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 18px 0; }
+  .hueco {
+    width: clamp(48px, 7vw, 74px); height: clamp(62px, 9vw, 92px); border-radius: 14px;
+    background: var(--morado-claro); border-bottom: 6px solid var(--morado);
+    font-size: clamp(2rem, 5vw, 3.4rem); font-family: 'Nunito', sans-serif; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hueco.letra-h { background: var(--rojo-claro); border-color: var(--rojo); color: var(--rojo); }
+  .hueco.revelada { animation: rebote .4s; }
+  .vidas { font-size: 2rem; letter-spacing: 4px; }
+  .teclado { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-top: 16px; }
+  .fila { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .tecla {
+    width: clamp(52px, 6.5vw, 74px); height: clamp(60px, 7vw, 76px); font-size: clamp(1.5rem, 3vw, 2rem);
+    background: #fff; box-shadow: 0 5px 0 #D6D2E8; font-family: 'Nunito', sans-serif; font-weight: 900;
+  }
+  .tecla.acierto, .tecla.acierto:disabled { background: var(--verde); color: #fff; box-shadow: none; opacity: 1; }
+  .tecla.fallo { background: #E7E4EE; color: #A9A6B4; box-shadow: none; }
+  .pista-oculta { font-size: 1.7rem; margin-top: 6px; }
+  .acciones-oculta { display: flex; gap: 14px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+  .btn-sec { font-size: 1.3rem; padding: 12px 22px; background: var(--amarillo); box-shadow: 0 5px 0 #E0AE3A; }
+
+  /* ---------- Detective de reglas ---------- */
+  .grid-cajones { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 24px; }
+  .cajon {
+    background: #fff; border: 5px solid var(--c); border-radius: 24px; padding: 18px 14px; font-size: 1.45rem;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: var(--sombra); min-height: 130px; justify-content: center;
+  }
+  .cajon .ico { font-size: 2.6rem; }
+  .cajon small { font-size: 1.05rem; color: var(--suave); }
+  .cajon.correcto { background: var(--verde-claro); border-color: var(--verde); }
+  .cajon.incorrecto { background: var(--rojo-claro); }
+
+  /* ---------- Parejas ---------- */
+  .grid-parejas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; max-width: 1000px; margin: 0 auto; }
+  @media (max-width: 700px) { .grid-parejas { grid-template-columns: repeat(3, 1fr); } }
+  .carta { perspective: 800px; height: clamp(100px, 16vh, 150px); background: transparent; padding: 0; }
+  .carta .interior { position: relative; width: 100%; height: 100%; transition: transform .45s; transform-style: preserve-3d; }
+  .carta.girada .interior, .carta.hecha .interior { transform: rotateY(180deg); }
+  .cara { position: absolute; inset: 0; border-radius: 20px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    display: flex; align-items: center; justify-content: center; box-shadow: var(--sombra); }
+  .cara.dorso { background: var(--morado); color: #fff; font-size: 3rem; font-family: 'Nunito', sans-serif; font-weight: 900;
+    background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.08) 0 12px, transparent 12px 24px); }
+  .cara.frente { background: #fff; transform: rotateY(180deg); font-size: clamp(1.4rem, 2.8vw, 2.1rem); border: 4px solid var(--azul); padding: 6px; text-align: center; }
+  .carta.hecha .cara.frente { background: var(--verde-claro); border-color: var(--verde); }
+  .carta.error .cara.frente { background: var(--rojo-claro); border-color: var(--rojo); }
+  #avisoParejas { text-align: center; font-size: 1.5rem; min-height: 2.2em; margin-top: 18px; }
+
+  /* ---------- Final ---------- */
+  #final .caja { max-width: 760px; margin: 20px auto; }
+  #final .estrellas-final { font-size: 5rem; margin: 10px 0; letter-spacing: 10px; }
+  #final .estrella { display: inline-block; animation: estrella .6s backwards; }
+  @keyframes estrella { from { transform: scale(0) rotate(-180deg); } }
+  #final p { font-size: 1.7rem; margin: 10px 0; }
+  .acciones-final { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+  .btn-menu { font-size: 1.6rem; padding: 16px 28px; background: var(--azul-claro); box-shadow: 0 6px 0 #B5DCEA; }
+
+  #confeti { position: fixed; inset: 0; pointer-events: none; z-index: 200; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="barra">
+  <button class="btn-icono" id="btnHome" aria-label="Volver al menú" title="Menú" hidden>🏠</button>
+  <div class="titulo-barra" id="tituloBarra">La regla de la H</div>
+  <button class="btn-icono" id="btnSonido" aria-label="Silenciar sonido" title="Sonido">🔊</button>
+  <button class="btn-icono" id="btnFullscreen" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
+</header>
+
+<main>
+  <!-- ===== MENÚ ===== -->
+  <section id="menu" class="pantalla activa">
+    <div class="portada">
+      <h1>La regla de la <span class="gran-h">H</span></h1>
+      <p>La h no suena… ¿sabrás dónde se esconde? 🤫</p>
+    </div>
+    <div class="grid-menu" id="gridMenu"></div>
+    <button class="reset" id="btnReset">Borrar estrellas conseguidas</button>
+  </section>
+
+  <!-- ===== REGLAS ===== -->
+  <section id="reglas" class="pantalla">
+    <p class="pista-reglas">👆 Toca cada palabra para descubrir dónde está la h</p>
+    <div class="grid-reglas" id="gridReglas"></div>
+    <div style="text-align:center;margin-top:28px"><button class="btn-grande" id="btnAJugar">¡A jugar! 🎮</button></div>
+  </section>
+
+  <!-- ===== ARCADE: LLUVIA DE PALABRAS ===== -->
+  <section id="arcade" class="pantalla">
+    <div class="marcador">
+      <div class="chip">⏱️ <span id="arcTiempo">60</span> s</div>
+      <div class="chip">⭐ <span id="arcPuntos">0</span></div>
+      <div class="chip" id="arcVidas">❤️❤️❤️</div>
+      <div class="chip">🔥 x<span id="arcCombo">1</span></div>
+    </div>
+    <div id="zonaArcade">
+      <div id="inicioArcade">
+        <div class="emoji-grande">🌧️</div>
+        <p>¡Llueven palabras! Toca <b>solo las que están bien escritas</b>.<br>Si tocas una mal escrita, pierdes una vida.</p>
+        <button class="btn-grande" id="btnEmpezarArcade">¡Empezar!</button>
+      </div>
+      <div id="avisoArcade"></div>
+    </div>
+  </section>
+
+  <!-- ===== VERDADERO O FALSO ===== -->
+  <section id="vf" class="pantalla">
+    <div class="marcador">
+      <div class="chip">Pregunta <span id="vfNum">1</span> de <span id="vfTotal">12</span></div>
+      <div class="chip">✔️ <span id="vfAciertos">0</span></div>
+    </div>
+    <div class="caja" id="vfCaja">
+      <div class="tipo-pregunta" id="vfTipo"></div>
+      <div id="vfEmoji" class="emoji-grande"></div>
+      <div id="vfEnunciado" class="enunciado"></div>
+      <div class="botones-vf">
+        <button class="btn-vf btn-v" data-r="1">✔️ VERDADERO</button>
+        <button class="btn-vf btn-f" data-r="0">❌ FALSO</button>
+      </div>
+      <div class="explica" id="vfExplica"><span class="icono-fb"></span><span class="txt"></span><button class="btn-sig">Siguiente ▶</button></div>
+    </div>
+  </section>
+
+  <!-- ===== LETRAS OCULTAS ===== -->
+  <section id="oculta" class="pantalla">
+    <div class="marcador">
+      <div class="chip">Palabra <span id="ocNum">1</span> de <span id="ocTotal">6</span></div>
+      <div class="chip">🏆 <span id="ocResueltas">0</span></div>
+      <div class="chip vidas" id="ocVidas"></div>
+    </div>
+    <div class="caja" id="ocCaja">
+      <div class="emoji-grande" id="ocEmoji"></div>
+      <div class="pista-oculta" id="ocPista"></div>
+      <div class="huecos" id="ocHuecos"></div>
+      <div class="explica" id="ocExplica"><span class="icono-fb"></span><span class="txt"></span><button class="btn-sig">Siguiente ▶</button></div>
+      <div class="teclado" id="ocTeclado"></div>
+      <div class="acciones-oculta">
+        <button class="btn-sec" id="ocBtnPista">💡 Descubre una letra (cuesta una vida)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DETECTIVE DE REGLAS ===== -->
+  <section id="clasifica" class="pantalla">
+    <div class="marcador">
+      <div class="chip">Palabra <span id="clNum">1</span> de <span id="clTotal">12</span></div>
+      <div class="chip">🕵️ <span id="clAciertos">0</span></div>
+    </div>
+    <div class="caja" id="clCaja">
+      <p class="consigna">¿Qué regla explica por qué lleva <span class="h">h</span>?</p>
+      <div class="emoji-grande" id="clEmoji"></div>
+      <div class="palabra-grande" id="clPalabra"></div>
+      <div class="grid-cajones" id="clCajones"></div>
+      <div class="explica" id="clExplica"><span class="icono-fb"></span><span class="txt"></span><button class="btn-sig">Siguiente ▶</button></div>
+    </div>
+  </section>
+
+  <!-- ===== PAREJAS DE FAMILIA ===== -->
+  <section id="parejas" class="pantalla">
+    <div class="marcador">
+      <div class="chip">Parejas: <span id="paHechas">0</span> / <span id="paTotal">6</span></div>
+      <div class="chip">🔄 Intentos: <span id="paIntentos">0</span></div>
+    </div>
+    <p class="consigna">Encuentra las palabras de la <b>misma familia</b>: ¡las dos conservan la <span class="h">h</span>!</p>
+    <div class="grid-parejas" id="gridParejas"></div>
+    <div id="avisoParejas"></div>
+  </section>
+
+  <!-- ===== FINAL ===== -->
+  <section id="final" class="pantalla">
+    <div class="caja">
+      <h2 style="font-size:2.8rem" id="finTitulo">¡Muy bien!</h2>
+      <div class="estrellas-final" id="finEstrellas"></div>
+      <p id="finResultado"></p>
+      <p id="finMensaje" style="color:var(--suave)"></p>
+      <div class="acciones-final">
+        <button class="btn-grande" id="btnOtraVez">🔁 Jugar otra vez</button>
+        <button class="btn-menu" id="btnFinMenu">🏠 Menú</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<canvas id="confeti"></canvas>
+
+<script>
+// =====================================================================
+// ✏️ CONFIGURACIÓN DEL DOCENTE
+// Aquí puedes añadir, quitar o cambiar palabras, frases y ajustes.
+//
+// Cada palabra con h lleva:
+//   p: la palabra bien escrita
+//   r: la regla → 'hie' (hie-/hue-), 'hum' (hum- + vocal),
+//                 'verbo' (hacer, haber, hablar, habitar),
+//                 'familia' (misma familia), 'memo' (hay que memorizarla)
+//   e: emoji   ·   d: pista para «Letras ocultas»
+//   v: (solo verbos) infinitivo   ·   f: (solo familia) palabra de la que viene
+//   noMal: true → no se muestra mal escrita (porque sin h sería otra palabra que existe)
+// =====================================================================
+const CONFIG = {
+  palabras: [
+    // --- Empiezan por hie- y hue- ---
+    { p: 'hielo',   r: 'hie', e: '🧊', d: 'Agua congelada, muy fría' },
+    { p: 'hierba',  r: 'hie', e: '🌿', d: 'Planta verde que crece en el campo y en los jardines' },
+    { p: 'hierro',  r: 'hie', e: '🔩', d: 'Metal duro con el que se hacen herramientas' },
+    { p: 'hiena',   r: 'hie', e: '🐾', d: 'Animal salvaje de la sabana que parece que se ríe' },
+    { p: 'hiedra',  r: 'hie', e: '🍃', d: 'Planta que trepa por las paredes' },
+    { p: 'huevo',   r: 'hie', e: '🥚', d: 'Lo ponen las gallinas' },
+    { p: 'hueso',   r: 'hie', e: '🦴', d: 'A los perros les encanta roerlo' },
+    { p: 'huerta',  r: 'hie', e: '🥬', d: 'Terreno donde se cultivan frutas y verduras. ¡En Murcia hay una muy famosa!' },
+    { p: 'huella',  r: 'hie', e: '👣', d: 'Marca que deja el pie al pisar' },
+    { p: 'hueco',   r: 'hie', e: '🕳️', d: 'Agujero o espacio vacío' },
+    // --- Empiezan por hum- + vocal ---
+    { p: 'humo',     r: 'hum', e: '💨', d: 'Sale por la chimenea cuando hay fuego' },
+    { p: 'humilde',  r: 'hum', e: '🙏', d: 'Persona que no presume de lo que tiene o sabe' },
+    { p: 'húmedo',   r: 'hum', e: '💧', d: 'Un poco mojado' },
+    { p: 'humano',   r: 'hum', e: '🧑', d: 'Persona, ser humano' },
+    { p: 'humor',    r: 'hum', e: '😂', d: 'Lo tienen los chistes y las personas graciosas' },
+    { p: 'humedad',  r: 'hum', e: '🌫️', d: 'Agua que hay en el aire o en una pared' },
+    // --- Formas de hacer, haber, hablar y habitar ---
+    { p: 'hago',      r: 'verbo', v: 'hacer',    e: '🛠️', d: 'Yo ____ los deberes (verbo hacer)' },
+    { p: 'hacemos',   r: 'verbo', v: 'hacer',    e: '🛠️', d: 'Nosotros ____ un mural (verbo hacer)' },
+    { p: 'hice',      r: 'verbo', v: 'hacer',    e: '🛠️', d: 'Ayer yo ____ una tarta (verbo hacer)' },
+    { p: 'había',     r: 'verbo', v: 'haber',    e: '📖', d: 'Érase una vez… ____ un dragón (verbo haber)' },
+    { p: 'hemos',     r: 'verbo', v: 'haber',    e: '✅', d: 'Nosotros ____ terminado (verbo haber)' },
+    { p: 'habrá',     r: 'verbo', v: 'haber',    e: '🎉', d: 'Mañana ____ fiesta (verbo haber)' },
+    { p: 'hablamos',  r: 'verbo', v: 'hablar',   e: '🗣️', d: 'Nosotros ____ en la asamblea (verbo hablar)' },
+    { p: 'hablaba',   r: 'verbo', v: 'hablar',   e: '🗣️', d: 'El loro ____ mucho (verbo hablar)' },
+    { p: 'habitan',   r: 'verbo', v: 'habitar',  e: '🏠', d: 'Los osos ____ en el bosque (verbo habitar)' },
+    { p: 'habitaba',  r: 'verbo', v: 'habitar',  e: '🏰', d: 'En el castillo ____ un rey (verbo habitar)' },
+    // --- Misma familia (conservan la h) ---
+    { p: 'helado',     r: 'familia', f: 'hielo',   e: '🍦', d: 'Postre muy frío. ¡Viene de «hielo»!' },
+    { p: 'humareda',   r: 'familia', f: 'humo',    e: '🌫️', d: 'Mucho humo junto' },
+    { p: 'herbívoro',  r: 'familia', f: 'hierba',  e: '🐄', d: 'Animal que solo come plantas' },
+    { p: 'hortaliza',  r: 'familia', f: 'huerta',  e: '🥦', d: 'Verdura que se cultiva en la huerta' },
+    { p: 'hormiguero', r: 'familia', f: 'hormiga', e: '🐜', d: 'Casa de las hormigas' },
+    { p: 'hojarasca',  r: 'familia', f: 'hoja',    e: '🍂', d: 'Montón de hojas secas caídas' },
+    { p: 'hornear',    r: 'familia', f: 'horno',   e: '🥖', d: 'Cocinar algo dentro del horno' },
+    { p: 'hambriento', r: 'familia', f: 'hambre',  e: '😋', d: 'Que tiene mucha hambre' },
+    // --- Hay que memorizarlas ---
+    { p: 'hombre',    r: 'memo', e: '👨', d: 'Persona adulta, varón' },
+    { p: 'homenaje',  r: 'memo', e: '🏅', d: 'Acto para recordar o premiar a alguien' },
+    { p: 'historia',  r: 'memo', e: '📜', d: 'Lo que pasó hace mucho tiempo' },
+    { p: 'hermanos',  r: 'memo', e: '👫', d: 'Hijos de los mismos padres' },
+    { p: 'Hernández', r: 'memo', e: '🪪', d: 'Un apellido muy común' },
+    { p: 'hoy',       r: 'memo', e: '📅', d: 'El día en el que estamos' },
+    { p: 'hora',      r: 'memo', e: '⏰', d: 'Tiene sesenta minutos', noMal: true },
+    { p: 'hormiga',   r: 'memo', e: '🐜', d: 'Insecto pequeño y muy trabajador' },
+    { p: 'hoja',      r: 'memo', e: '🍃', d: 'Crece en las ramas de los árboles' },
+    { p: 'hospital',  r: 'memo', e: '🏥', d: 'Lugar donde curan a los enfermos' },
+    { p: 'hilo',      r: 'memo', e: '🧵', d: 'Sirve para coser' },
+    { p: 'harina',    r: 'memo', e: '🌾', d: 'Polvo blanco para hacer pan' },
+    { p: 'hada',      r: 'memo', e: '🧚', d: 'Personaje de cuento con varita mágica' },
+    { p: 'horno',     r: 'memo', e: '🔥', d: 'Electrodoméstico para asar y hornear' },
+    { p: 'hambre',    r: 'memo', e: '🍽️', d: 'Ganas de comer' },
+  ],
+
+  // ✏️ Palabras que NO llevan h (sirven de trampa). «mal» es como quedaría con h.
+  sinH: [
+    { p: 'oso',      mal: 'hoso',      e: '🐻', d: 'Animal grande y peludo que hiberna' },
+    { p: 'ojo',      mal: 'hojo',      e: '👁️', d: 'Sirve para ver' },
+    { p: 'árbol',    mal: 'hárbol',    e: '🌳', d: 'Planta grande con tronco y ramas' },
+    { p: 'uva',      mal: 'huva',      e: '🍇', d: 'Fruta pequeña que crece en racimos' },
+    { p: 'armario',  mal: 'harmario',  e: '🚪', d: 'Mueble donde se guarda la ropa' },
+    { p: 'isla',     mal: 'hisla',     e: '🏝️', d: 'Tierra rodeada de agua por todas partes' },
+    { p: 'invierno', mal: 'hinvierno', e: '❄️', d: 'La estación más fría del año' },
+    { p: 'umbral',   mal: 'humbral',   e: '🚪', d: 'Parte de abajo de la puerta de entrada',
+      x: 'Ojo: después de um- va una b (consonante), no una vocal.' },
+    { p: 'oreja',    mal: 'horeja',    e: '👂', d: 'Sirve para oír' },
+    { p: 'estrella', mal: 'hestrella', e: '⭐', d: 'Brilla en el cielo por la noche' },
+    { p: 'abuelo',   mal: 'habuelo',   e: '👴', d: 'El padre de tu padre o de tu madre' },
+    { p: 'avión',    mal: 'havión',    e: '✈️', d: 'Vuela muy alto y lleva pasajeros' },
+    { p: 'elefante', mal: 'helefante', e: '🐘', d: 'Animal enorme con trompa' },
+    { p: 'agua',     mal: 'hagua',     e: '💧', d: 'La bebemos cuando tenemos sed' },
+  ],
+
+  // ✏️ Parejas de familia para el juego de memoria
+  familias: [
+    ['hielo', 'helado'], ['humo', 'humareda'], ['hierba', 'herbívoro'], ['huerta', 'hortaliza'],
+    ['hormiga', 'hormiguero'], ['hoja', 'hojarasca'], ['horno', 'hornear'], ['hambre', 'hambriento'],
+    ['hermano', 'hermandad'], ['hora', 'horario'], ['historia', 'histórico'], ['hablar', 'hablador'],
+  ],
+
+  // ✏️ Frases para «Verdadero o falso». v: true (verdadera) o false (falsa); x: explicación
+  afirmaciones: [
+    { t: 'La h es una letra muda: no suena.', v: true, x: 'La h no suena, por eso hay que fijarse en las reglas.' },
+    { t: 'Las palabras que empiezan por hue- se escriben con h.', v: true, x: 'Como huevo, hueso o huerta.' },
+    { t: 'Las palabras que empiezan por hie- se escriben sin h.', v: false, x: '¡Al revés! Llevan h: hielo, hierba, hierro.' },
+    { t: '«Húmedo» lleva h porque empieza por hum- y después va una vocal.', v: true, x: 'hum + e → húmedo.' },
+    { t: '«Umbral» lleva h porque empieza por um-.', v: false, x: 'La regla es hum- + vocal. En «umbral», después de um- va una b.' },
+    { t: 'Todas las formas del verbo hablar llevan h.', v: true, x: 'hablo, hablamos, hablaban, hablaré…' },
+    { t: 'El verbo hacer solo lleva h en algunas formas.', v: false, x: 'Lleva h en todas: hago, hice, haremos, hacía…' },
+    { t: '«Helado» lleva h porque es de la familia de «hielo».', v: true, x: 'Las palabras de la misma familia conservan la h.' },
+    { t: '«Humareda» lleva h porque es de la familia de «humo».', v: true, x: 'humo → humareda: la h se queda.' },
+    { t: '«Hoy» y «hora» no siguen ninguna de estas reglas: hay que memorizarlas.', v: true, x: 'Son de las que nos aprendemos de memoria.' },
+    { t: 'La h suena como la j.', v: false, x: 'La h es muda: «hora» se lee igual que si no tuviera h.' },
+    { t: '«Habitan» lleva h porque es del verbo habitar.', v: true, x: 'Todas las formas de habitar llevan h.' },
+  ],
+
+  // ✏️ Ajustes de cada juego
+  arcade:    { duracion: 60, vidas: 3 },   // segundos y vidas
+  vf:        { preguntas: 12, deFrases: 5 }, // total de preguntas y cuántas son frases (el resto, palabras)
+  oculta:    { rondas: 6, vidas: 6 },
+  clasifica: { rondas: 12 },
+  parejas:   { numero: 6 },                // parejas en el tablero (máx. 8 para que quepa bien)
+};
+// =====================================================================
+
+// ---------- Reglas (textos y colores) ----------
+const REGLAS = {
+  hie:     { ico: '🥚', nom: 'Empiezan por hie- y hue-', corto: 'hie- / hue-', c: '#7EC8E3',
+             ej: ['hierba', 'hielo', 'huerta', 'huevo'], por: 'Empieza por hie- o hue-.' },
+  hum:     { ico: '💨', nom: 'Empiezan por hum- + vocal', corto: 'hum- + vocal', c: '#A5A0F0',
+             ej: ['humo', 'humilde', 'húmedo'], por: 'Empieza por hum- y luego va una vocal.' },
+  verbo:   { ico: '🗣️', nom: 'Hacer, haber, hablar y habitar', corto: 'hacer, haber, hablar, habitar', c: '#FFB37A',
+             ej: ['hago', 'había', 'hablamos', 'habitan'], por: '' },
+  familia: { ico: '👨‍👩‍👧', nom: 'Las palabras de la misma familia conservan la h', corto: 'Misma familia', c: '#8BD3A8',
+             ej: ['hielo → helado', 'humo → humareda'], por: '' },
+  memo:    { ico: '🧠', nom: 'Otras hay que memorizarlas', corto: 'Hay que memorizarla', c: '#F7A8C4',
+             ej: ['hombre', 'homenaje', 'historia', 'hermanos', 'Hernández', 'hoy', 'hora'], por: 'Es de las que hay que memorizar.' },
+};
+
+const JUEGOS = [
+  { id: 'reglas',    ico: '📖', nom: 'Las reglas',          desc: 'Repasa cuándo se escribe h', c: '#FFD166', sinEstrellas: true },
+  { id: 'arcade',    ico: '🌧️', nom: 'Lluvia de palabras',  desc: 'Arcade: atrapa solo las bien escritas', c: '#7EC8E3' },
+  { id: 'vf',        ico: '✅', nom: 'Verdadero o falso',   desc: '¿Está bien escrita? ¿Es cierta la regla?', c: '#8BD3A8' },
+  { id: 'oculta',    ico: '🔍', nom: 'Letras ocultas',      desc: 'Descubre la palabra letra a letra', c: '#A5A0F0' },
+  { id: 'clasifica', ico: '🕵️', nom: 'Detective de reglas', desc: '¿Por qué lleva h esta palabra?', c: '#FFB37A' },
+  { id: 'parejas',   ico: '🃏', nom: 'Parejas de familia',  desc: 'Une palabras de la misma familia', c: '#F7A8C4' },
+];
+
+// ---------- Utilidades ----------
+const $ = (s) => document.querySelector(s);
+const barajar = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const escoger = (a, n) => barajar(a).slice(0, n);
+const azar = (a) => a[Math.floor(Math.random() * a.length)];
+// Resalta la h inicial en rojo
+const resaltar = (w) => /^[hH]/.test(w) ? `<span class="h">${w[0]}</span>${w.slice(1)}` : w;
+// Forma mal escrita de una palabra
+function malEscrita(w) {
+  if (w.mal) return w.mal;
+  const resto = w.p.slice(1);
+  return w.p[0] === 'H' ? resto[0].toUpperCase() + resto.slice(1) : resto;
+}
+// Explicación de por qué se escribe así
+function explicacion(w) {
+  if (!w.r) return `«${w.p}» no lleva h. ${w.x || '¡No pongas h donde no va!'}`;
+  let porque = REGLAS[w.r].por;
+  if (w.r === 'verbo') porque = `Es del verbo ${w.v}: todas sus formas llevan h.`;
+  if (w.r === 'familia') porque = `Es de la familia de «${w.f}» y conserva la h.`;
+  return `Se escribe «${resaltar(w.p)}». ${porque}`;
+}
+
+// ---------- Audio (Web Audio API, se crea en el primer toque) ----------
+let audioCtx = null;
+let silencio = false;
+function tono(f1, f2, inicio, dur, tipo = 'sine', vol = 0.22) {
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = tipo;
+  osc.frequency.setValueAtTime(f1, inicio);
+  osc.frequency.exponentialRampToValueAtTime(f2, inicio + dur);
+  gain.gain.setValueAtTime(vol, inicio);
+  gain.gain.exponentialRampToValueAtTime(0.001, inicio + dur);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(inicio); osc.stop(inicio + dur + 0.02);
+}
+function sonido(tipo) {
+  if (silencio) return;
+  try {
+    audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = audioCtx.currentTime;
+    if (tipo === 'acierto') tono(520, 1040, t, 0.18);
+    if (tipo === 'error') { tono(230, 180, t, 0.14, 'triangle'); tono(230, 180, t + 0.18, 0.14, 'triangle'); }
+    if (tipo === 'toque') tono(700, 760, t, 0.06, 'sine', 0.12);
+    if (tipo === 'victoria') [523, 659, 784, 1047].forEach((f, i) => tono(f, f * 1.01, t + i * 0.12, 0.3));
+  } catch (e) { /* sin audio, no pasa nada */ }
+}
+$('#btnSonido').addEventListener('click', () => {
+  silencio = !silencio;
+  $('#btnSonido').textContent = silencio ? '🔇' : '🔊';
+  $('#btnSonido').setAttribute('aria-label', silencio ? 'Activar sonido' : 'Silenciar sonido');
+});
+
+// ---------- Pantalla completa ----------
+const btnFS = $('#btnFullscreen');
+const raiz = document.documentElement;
+const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+if (!(raiz.requestFullscreen || raiz.webkitRequestFullscreen)) btnFS.hidden = true;
+btnFS.addEventListener('click', () => {
+  if (fsElement()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else (raiz.requestFullscreen || raiz.webkitRequestFullscreen).call(raiz);
+});
+function iconoFS() {
+  const activo = !!fsElement();
+  btnFS.textContent = activo ? '✖' : '⛶';
+  btnFS.setAttribute('aria-label', activo ? 'Salir de pantalla completa' : 'Pantalla completa');
+}
+document.addEventListener('fullscreenchange', iconoFS);
+document.addEventListener('webkitfullscreenchange', iconoFS);
+
+// ---------- Confeti ----------
+const lienzo = $('#confeti'), ctx2d = lienzo.getContext('2d');
+const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confeti() {
+  if (sinMovimiento) return;
+  lienzo.width = innerWidth; lienzo.height = innerHeight;
+  const colores = ['#FFD166', '#7EC8E3', '#8BD3A8', '#F7A8C4', '#A5A0F0', '#FFB37A'];
+  const piezas = Array.from({ length: 140 }, () => ({
+    x: Math.random() * lienzo.width, y: -20 - Math.random() * lienzo.height * 0.5,
+    vx: (Math.random() - 0.5) * 4, vy: 2 + Math.random() * 4, r: 5 + Math.random() * 7,
+    c: azar(colores), giro: Math.random() * 6,
+  }));
+  let frames = 0;
+  (function paso() {
+    ctx2d.clearRect(0, 0, lienzo.width, lienzo.height);
+    piezas.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.giro += 0.1;
+      ctx2d.fillStyle = p.c;
+      ctx2d.fillRect(p.x, p.y, p.r, p.r * (0.5 + Math.abs(Math.sin(p.giro)) * 0.6));
+    });
+    if (++frames < 180) requestAnimationFrame(paso);
+    else ctx2d.clearRect(0, 0, lienzo.width, lienzo.height);
+  })();
+}
+
+// ---------- Estrellas guardadas ----------
+const CLAVE = 'reglaH_estrellas_v1';
+let estrellasGuardadas = {};
+try { estrellasGuardadas = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { estrellasGuardadas = {}; }
+function guardarEstrellas(juego, n) {
+  if (n > (estrellasGuardadas[juego] || 0)) estrellasGuardadas[juego] = n;
+  try { localStorage.setItem(CLAVE, JSON.stringify(estrellasGuardadas)); } catch (e) {}
+}
+$('#btnReset').addEventListener('click', () => {
+  estrellasGuardadas = {};
+  try { localStorage.removeItem(CLAVE); } catch (e) {}
+  pintarMenu();
+});
+
+// ---------- Navegación ----------
+let juegoActual = null;
+function mostrar(id, titulo) {
+  pararArcade();
+  document.querySelectorAll('.pantalla').forEach(s => s.classList.toggle('activa', s.id === id));
+  $('#btnHome').hidden = id === 'menu';
+  $('#tituloBarra').textContent = titulo || 'La regla de la H';
+  scrollTo(0, 0);
+}
+function irMenu() { pintarMenu(); mostrar('menu'); }
+$('#btnHome').addEventListener('click', irMenu);
+$('#btnFinMenu').addEventListener('click', irMenu);
+$('#btnOtraVez').addEventListener('click', () => abrirJuego(juegoActual));
+$('#btnAJugar').addEventListener('click', irMenu);
+
+function pintarMenu() {
+  $('#gridMenu').innerHTML = JUEGOS.map(j => {
+    const n = estrellasGuardadas[j.id] || 0;
+    const est = j.sinEstrellas ? '' : `<div class="estrellas">${'⭐'.repeat(n)}${'☆'.repeat(3 - n)}</div>`;
+    return `<button class="tarjeta-juego" style="--c:${j.c}" data-juego="${j.id}">
+      <span class="ico">${j.ico}</span><span class="nom">${j.nom}</span><span class="desc">${j.desc}</span>${est}</button>`;
+  }).join('');
+}
+$('#gridMenu').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-juego]');
+  if (b) { sonido('toque'); abrirJuego(b.dataset.juego); }
+});
+function abrirJuego(id) {
+  juegoActual = id;
+  const j = JUEGOS.find(x => x.id === id);
+  const titulo = `${j.ico} ${j.nom}`;
+  ({ reglas: iniciarReglas, arcade: prepararArcade, vf: iniciarVF, oculta: iniciarOculta,
+     clasifica: iniciarClasifica, parejas: iniciarParejas })[id]();
+  mostrar(id, titulo);
+}
+
+function finalizar(estrellas, resultado) {
+  guardarEstrellas(juegoActual, estrellas);
+  const mensajes = [
+    '¡Sigue practicando! Repasa las reglas y vuelve a intentarlo. 💪',
+    '¡Buen trabajo! Ya conoces varias reglas. 👍',
+    '¡Genial! Casi eres un experto de la h. 🌟',
+    '¡Increíble! ¡Eres un auténtico detective de la h! 🏆',
+  ];
+  $('#finTitulo').textContent = estrellas >= 2 ? '¡Fantástico!' : estrellas === 1 ? '¡Bien hecho!' : '¡Ánimo!';
+  $('#finEstrellas').innerHTML = [0, 1, 2].map(i =>
+    `<span class="estrella" style="animation-delay:${i * 0.25}s">${i < estrellas ? '⭐' : '☆'}</span>`).join('');
+  $('#finResultado').innerHTML = resultado;
+  $('#finMensaje').textContent = mensajes[estrellas];
+  mostrar('final', '🏁 Resultado');
+  if (estrellas > 0) { sonido('victoria'); confeti(); }
+}
+
+// Muestra la caja de explicación (acierto o error) con botón Siguiente
+function mostrarExplica(caja, ok, html, alSiguiente) {
+  caja.className = 'explica ' + (ok ? 'ok' : 'ko');
+  caja.querySelector('.icono-fb').textContent = ok ? '✔️' : '❌';
+  caja.querySelector('.txt').innerHTML = (ok ? '<b>¡Correcto!</b> ' : '<b>¡Casi!</b> ') + html;
+  const btn = caja.querySelector('.btn-sig');
+  btn.onclick = () => { sonido('toque'); caja.className = 'explica'; alSiguiente(); };
+}
+
+// =====================================================================
+// 📖 LAS REGLAS
+// =====================================================================
+function iniciarReglas() {
+  const ocultar = (w) => w.replace(/(^|→ )([hH])/g, '$1<span class="oculta-h">$2</span>');
+  $('#gridReglas').innerHTML = Object.values(REGLAS).map(r => `
+    <div class="regla" style="--c:${r.c}">
+      <h3><span>${r.ico}</span>${r.nom}</h3>
+      <div class="ejemplos">${r.ej.map(w => `<button class="ejemplo">${ocultar(w)}</button>`).join('')}</div>
+    </div>`).join('') + `
+    <div class="regla" style="--c:#2D3142">
+      <h3><span>🤫</span>La h no suena: es muda</h3>
+      <p style="font-size:1.35rem">Por eso no podemos oírla. Para saber si una palabra la lleva, nos fijamos en estas reglas.</p>
+    </div>`;
+}
+$('#gridReglas').addEventListener('click', (e) => {
+  const b = e.target.closest('.ejemplo');
+  if (!b || b.classList.contains('visto')) return;
+  b.classList.add('visto', 'rebote');
+  b.querySelectorAll('.oculta-h').forEach(s => { s.className = 'h'; });
+  sonido('acierto');
+});
+
+// =====================================================================
+// 🌧️ ARCADE: LLUVIA DE PALABRAS
+// =====================================================================
+const arc = { activo: false, gotas: [], puntos: 0, vidas: 0, combo: 1, tiempo: 0, ultimo: 0, sigGota: 0, reloj: null, raf: null, aciertos: 0, fallos: 0 };
+const zona = $('#zonaArcade');
+
+function prepararArcade() {
+  pararArcade();
+  zona.querySelectorAll('.gota').forEach(g => g.remove());
+  $('#inicioArcade').style.display = 'flex';
+  $('#arcTiempo').textContent = CONFIG.arcade.duracion;
+  $('#arcPuntos').textContent = 0;
+  $('#arcCombo').textContent = 1;
+  $('#arcVidas').textContent = '❤️'.repeat(CONFIG.arcade.vidas);
+}
+$('#btnEmpezarArcade').addEventListener('click', () => {
+  sonido('toque');
+  $('#inicioArcade').style.display = 'none';
+  Object.assign(arc, { activo: true, gotas: [], puntos: 0, vidas: CONFIG.arcade.vidas, combo: 1,
+    tiempo: CONFIG.arcade.duracion, ultimo: performance.now(), sigGota: 0, aciertos: 0, fallos: 0 });
+  arc.reloj = setInterval(() => {
+    arc.tiempo--;
+    $('#arcTiempo').textContent = arc.tiempo;
+    if (arc.tiempo <= 0) terminarArcade();
+  }, 1000);
+  arc.raf = requestAnimationFrame(bucleArcade);
+});
+
+function pararArcade() {
+  arc.activo = false;
+  clearInterval(arc.reloj);
+  cancelAnimationFrame(arc.raf);
+}
+
+function crearGota() {
+  const todas = [...CONFIG.palabras, ...CONFIG.sinH];
+  const w = azar(todas);
+  const bien = w.noMal ? true : Math.random() < 0.55;
+  const el = document.createElement('button');
+  el.className = 'gota';
+  el.textContent = bien ? w.p : malEscrita(w);
+  zona.appendChild(el);
+  const ancho = zona.clientWidth - el.offsetWidth - 10;
+  const x = 5 + Math.random() * Math.max(ancho, 0);
+  const progreso = 1 - arc.tiempo / CONFIG.arcade.duracion; // 0 → 1 a lo largo de la partida
+  const gota = { el, w, bien, x, y: -70, vel: 55 + progreso * 70 + Math.random() * 25, tocada: false };
+  el.style.transform = `translate(${x}px, ${gota.y}px)`;
+  el.addEventListener('pointerdown', (e) => { e.preventDefault(); tocarGota(gota); });
+  arc.gotas.push(gota);
+}
+
+function bucleArcade(ahora) {
+  if (!arc.activo) return;
+  const dt = Math.min((ahora - arc.ultimo) / 1000, 0.1);
+  arc.ultimo = ahora;
+  arc.sigGota -= dt;
+  if (arc.sigGota <= 0) {
+    crearGota();
+    const progreso = 1 - arc.tiempo / CONFIG.arcade.duracion;
+    arc.sigGota = 1.5 - progreso * 0.7;
+  }
+  const alto = zona.clientHeight;
+  arc.gotas = arc.gotas.filter(g => {
+    if (g.tocada) return false;
+    g.y += g.vel * dt;
+    g.el.style.transform = `translate(${g.x}px, ${g.y}px)`;
+    if (g.y > alto) {
+      g.el.remove();
+      if (g.bien) { arc.combo = 1; $('#arcCombo').textContent = 1; } // se escapó una buena: se pierde el combo
+      return false;
+    }
+    return true;
+  });
+  arc.raf = requestAnimationFrame(bucleArcade);
+}
+
+function avisoArcade(html) {
+  const a = $('#avisoArcade');
+  a.innerHTML = html;
+  a.classList.add('visible');
+  clearTimeout(a._t);
+  a._t = setTimeout(() => a.classList.remove('visible'), 2200);
+}
+
+function tocarGota(g) {
+  if (!arc.activo || g.tocada) return;
+  g.tocada = true;
+  if (g.bien) {
+    arc.aciertos++;
+    arc.puntos += 10 * arc.combo;
+    arc.combo = Math.min(arc.combo + 1, 5);
+    g.el.classList.add('bien');
+    g.el.textContent = '✔️ ' + g.el.textContent;
+    sonido('acierto');
+  } else {
+    arc.fallos++;
+    arc.vidas--;
+    arc.combo = 1;
+    g.el.classList.add('mal', 'shake');
+    sonido('error');
+    avisoArcade(g.w.r ? `❌ Se escribe <b>${resaltar(g.w.p)}</b>` : `❌ Se escribe <b>${g.w.p}</b>, sin h`);
+    $('#arcVidas').textContent = '❤️'.repeat(Math.max(arc.vidas, 0)) + '🤍'.repeat(CONFIG.arcade.vidas - Math.max(arc.vidas, 0));
+  }
+  $('#arcPuntos').textContent = arc.puntos;
+  $('#arcCombo').textContent = arc.combo;
+  setTimeout(() => g.el.classList.add('fuera'), 250);
+  setTimeout(() => g.el.remove(), 750);
+  if (arc.vidas <= 0) setTimeout(terminarArcade, 600);
+}
+
+function terminarArcade() {
+  if (!arc.activo) return;
+  pararArcade();
+  // ✏️ Puntos necesarios para cada estrella
+  const est = arc.puntos >= 300 ? 3 : arc.puntos >= 150 ? 2 : arc.puntos >= 60 ? 1 : 0;
+  const motivo = arc.vidas <= 0 ? 'Te has quedado sin vidas.' : '¡Se acabó el tiempo!';
+  finalizar(est, `${motivo}<br>⭐ <b>${arc.puntos}</b> puntos · ✔️ ${arc.aciertos} bien atrapadas · ❌ ${arc.fallos} trampas`);
+}
+
+// =====================================================================
+// ✅ VERDADERO O FALSO
+// =====================================================================
+const vf = { preguntas: [], i: 0, aciertos: 0, bloqueado: false };
+
+function iniciarVF() {
+  const nFrases = Math.min(CONFIG.vf.deFrases, CONFIG.afirmaciones.length);
+  const frases = escoger(CONFIG.afirmaciones, nFrases).map(a => ({ tipo: 'frase', ...a }));
+  const palabras = escoger([...CONFIG.palabras, ...CONFIG.sinH], CONFIG.vf.preguntas - nFrases).map(w => {
+    const bien = w.noMal ? true : Math.random() < 0.5;
+    return { tipo: 'palabra', w, bien, v: bien };
+  });
+  vf.preguntas = barajar([...frases, ...palabras]);
+  vf.i = 0; vf.aciertos = 0;
+  $('#vfTotal').textContent = vf.preguntas.length;
+  $('#vfAciertos').textContent = 0;
+  pintarVF();
+}
+function pintarVF() {
+  const q = vf.preguntas[vf.i];
+  vf.bloqueado = false;
+  $('#vfNum').textContent = vf.i + 1;
+  $('#vfExplica').className = 'explica';
+  document.querySelectorAll('.btn-vf').forEach(b => b.disabled = false);
+  if (q.tipo === 'frase') {
+    $('#vfTipo').textContent = '📏 ¿Es verdad esta regla?';
+    $('#vfEmoji').textContent = '🤔';
+    $('#vfEnunciado').innerHTML = q.t;
+  } else {
+    $('#vfTipo').textContent = '✏️ ¿Está bien escrita?';
+    $('#vfEmoji').textContent = q.w.e;
+    $('#vfEnunciado').innerHTML = `Esta palabra está bien escrita:<br><span class="palabra-grande">${q.bien ? q.w.p : malEscrita(q.w)}</span>`;
+  }
+}
+document.querySelectorAll('.btn-vf').forEach(b => b.addEventListener('click', () => {
+  if (vf.bloqueado) return;
+  vf.bloqueado = true;
+  document.querySelectorAll('.btn-vf').forEach(x => x.disabled = true);
+  const q = vf.preguntas[vf.i];
+  const respuesta = b.dataset.r === '1';
+  const ok = respuesta === q.v;
+  if (ok) { vf.aciertos++; $('#vfAciertos').textContent = vf.aciertos; sonido('acierto'); $('#vfCaja').classList.add('rebote'); }
+  else { sonido('error'); $('#vfCaja').classList.add('shake'); }
+  setTimeout(() => $('#vfCaja').classList.remove('rebote', 'shake'), 500);
+  const correcta = q.v ? 'Es <b>verdadero</b>.' : 'Es <b>falso</b>.';
+  const texto = q.tipo === 'frase' ? `${correcta} ${q.x}` : `${correcta} ${explicacion(q.w)}`;
+  mostrarExplica($('#vfExplica'), ok, texto, () => {
+    vf.i++;
+    if (vf.i < vf.preguntas.length) pintarVF();
+    else {
+      const total = vf.preguntas.length, r = vf.aciertos / total;
+      finalizar(r >= 0.9 ? 3 : r >= 0.7 ? 2 : r >= 0.5 ? 1 : 0, `Has acertado <b>${vf.aciertos}</b> de ${total} preguntas.`);
+    }
+  });
+}));
+
+// =====================================================================
+// 🔍 LETRAS OCULTAS (adivina la palabra con la pista)
+// =====================================================================
+const oc = { lista: [], i: 0, resueltas: 0, w: null, vidas: 0, descubiertas: new Set(), usadas: new Set(), terminada: false };
+const quitarTilde = (c) => c === 'ñ' ? 'ñ' : c.normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+function iniciarOculta() {
+  // Mayoría de palabras con h y alguna sin h, para que la H sea una decisión
+  const conH = CONFIG.palabras.filter(w => w.p === w.p.toLowerCase() && w.r !== 'verbo');
+  const nSin = Math.max(1, Math.round(CONFIG.oculta.rondas / 4));
+  oc.lista = barajar([...escoger(conH, CONFIG.oculta.rondas - nSin), ...escoger(CONFIG.sinH, nSin)]);
+  oc.i = 0; oc.resueltas = 0;
+  $('#ocTotal').textContent = oc.lista.length;
+  $('#ocResueltas').textContent = 0;
+  pintarOculta();
+}
+function pintarOculta() {
+  const w = oc.lista[oc.i];
+  oc.w = w; oc.vidas = CONFIG.oculta.vidas; oc.descubiertas = new Set(); oc.usadas = new Set(); oc.terminada = false;
+  $('#ocNum').textContent = oc.i + 1;
+  $('#ocEmoji').textContent = w.e;
+  $('#ocPista').textContent = w.d;
+  $('#ocExplica').className = 'explica';
+  $('#ocBtnPista').disabled = false;
+  $('#ocTeclado').style.display = 'flex';
+  const filas = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'];
+  $('#ocTeclado').innerHTML = filas.map(f =>
+    `<div class="fila">${[...f].map(l => `<button class="tecla" data-l="${l.toLowerCase()}">${l}</button>`).join('')}</div>`).join('');
+  pintarHuecos(); pintarVidasOc();
+}
+function letrasBase() { return [...oc.w.p.toLowerCase()].map(quitarTilde); }
+function pintarHuecos(revelarTodo = false) {
+  const real = [...oc.w.p];
+  $('#ocHuecos').innerHTML = real.map((c, i) => {
+    const base = letrasBase()[i];
+    const visible = revelarTodo || oc.descubiertas.has(base);
+    const esH = base === 'h' && visible;
+    return `<div class="hueco ${esH ? 'letra-h' : ''}">${visible ? c.toUpperCase() : ''}</div>`;
+  }).join('');
+}
+function pintarVidasOc() {
+  $('#ocVidas').textContent = '❤️'.repeat(oc.vidas) + '🤍'.repeat(CONFIG.oculta.vidas - oc.vidas);
+}
+function probarLetra(l) {
+  if (oc.terminada || oc.usadas.has(l)) return;
+  oc.usadas.add(l);
+  const tecla = document.querySelector(`.tecla[data-l="${l}"]`);
+  if (tecla) tecla.disabled = true;
+  if (letrasBase().includes(l)) {
+    oc.descubiertas.add(l);
+    if (tecla) tecla.classList.add('acierto');
+    sonido('acierto');
+  } else {
+    oc.vidas--;
+    if (tecla) tecla.classList.add('fallo');
+    sonido('error');
+    $('#ocCaja').classList.add('shake'); setTimeout(() => $('#ocCaja').classList.remove('shake'), 400);
+    // Fallo especial: pulsar H en una palabra sin h
+    if (l === 'h') mostrarMiniAviso(`🤫 «${oc.w.p}» no lleva h.`);
+  }
+  pintarHuecos(); pintarVidasOc();
+  comprobarOculta();
+}
+function mostrarMiniAviso(t) { $('#ocPista').innerHTML = `${oc.w.d}<br><span style="color:var(--rojo)">${t}</span>`; }
+function comprobarOculta() {
+  const completa = letrasBase().every(c => oc.descubiertas.has(c));
+  if (!completa && oc.vidas > 0) return;
+  oc.terminada = true;
+  $('#ocBtnPista').disabled = true;
+  $('#ocTeclado').style.display = 'none';
+  pintarHuecos(true);
+  if (completa) { oc.resueltas++; $('#ocResueltas').textContent = oc.resueltas; }
+  mostrarExplica($('#ocExplica'), completa, completa ? explicacion(oc.w) : `Era «${resaltar(oc.w.p)}». ${explicacion(oc.w)}`, () => {
+    oc.i++;
+    if (oc.i < oc.lista.length) pintarOculta();
+    else {
+      const total = oc.lista.length, r = oc.resueltas / total;
+      finalizar(r === 1 ? 3 : r >= 0.66 ? 2 : r >= 0.33 ? 1 : 0, `Has descubierto <b>${oc.resueltas}</b> de ${total} palabras.`);
+    }
+  });
+}
+$('#ocTeclado').addEventListener('click', (e) => {
+  const t = e.target.closest('.tecla');
+  if (t && !t.disabled) probarLetra(t.dataset.l);
+});
+// Pista: descubre una letra que no sea la h (cuesta una vida)
+$('#ocBtnPista').addEventListener('click', () => {
+  if (oc.terminada || oc.vidas <= 1) return;
+  const pendientes = [...new Set(letrasBase())].filter(c => !oc.descubiertas.has(c) && c !== 'h');
+  if (!pendientes.length) return;
+  oc.vidas--;
+  const l = azar(pendientes);
+  oc.usadas.add(l); oc.descubiertas.add(l);
+  const tecla = document.querySelector(`.tecla[data-l="${l}"]`);
+  if (tecla) { tecla.disabled = true; tecla.classList.add('acierto'); }
+  sonido('toque');
+  pintarHuecos(); pintarVidasOc();
+  comprobarOculta();
+});
+// También funciona con el teclado del ordenador
+document.addEventListener('keydown', (e) => {
+  if (!$('#oculta').classList.contains('activa')) return;
+  const l = e.key.toLowerCase();
+  if (/^[a-zñ]$/.test(l)) probarLetra(l);
+});
+
+// =====================================================================
+// 🕵️ DETECTIVE DE REGLAS (clasificar por regla)
+// =====================================================================
+const cl = { lista: [], i: 0, aciertos: 0, bloqueado: false };
+const REGLAS_CLASIFICA = ['hie', 'hum', 'verbo', 'memo']; // ✏️ la familia se trabaja en «Parejas»
+
+function iniciarClasifica() {
+  const candidatas = CONFIG.palabras.filter(w => REGLAS_CLASIFICA.includes(w.r));
+  // Reparto equilibrado: unas cuantas de cada regla
+  const porRegla = Math.ceil(CONFIG.clasifica.rondas / REGLAS_CLASIFICA.length);
+  let lista = [];
+  REGLAS_CLASIFICA.forEach(r => { lista.push(...escoger(candidatas.filter(w => w.r === r), porRegla)); });
+  cl.lista = barajar(lista).slice(0, CONFIG.clasifica.rondas);
+  cl.i = 0; cl.aciertos = 0;
+  $('#clTotal').textContent = cl.lista.length;
+  $('#clAciertos').textContent = 0;
+  $('#clCajones').innerHTML = REGLAS_CLASIFICA.map(r => {
+    const R = REGLAS[r];
+    return `<button class="cajon" style="--c:${R.c}" data-r="${r}"><span class="ico">${R.ico}</span>${R.corto}<small>${r === 'memo' ? 'hombre, hoy, hora…' : R.ej.slice(0, 2).join(', ') + '…'}</small></button>`;
+  }).join('');
+  pintarClasifica();
+}
+function pintarClasifica() {
+  const w = cl.lista[cl.i];
+  cl.bloqueado = false;
+  $('#clNum').textContent = cl.i + 1;
+  $('#clEmoji').textContent = w.e;
+  $('#clPalabra').innerHTML = resaltar(w.p);
+  $('#clExplica').className = 'explica';
+  document.querySelectorAll('.cajon').forEach(c => { c.classList.remove('correcto', 'incorrecto'); c.disabled = false; });
+}
+$('#clCajones').addEventListener('click', (e) => {
+  const c = e.target.closest('.cajon');
+  if (!c || cl.bloqueado) return;
+  cl.bloqueado = true;
+  const w = cl.lista[cl.i];
+  const ok = c.dataset.r === w.r;
+  document.querySelectorAll('.cajon').forEach(x => {
+    x.disabled = true;
+    if (x.dataset.r === w.r) { x.classList.add('correcto'); x.disabled = false; }
+  });
+  if (ok) { cl.aciertos++; $('#clAciertos').textContent = cl.aciertos; sonido('acierto'); c.classList.add('rebote'); }
+  else { c.classList.add('incorrecto', 'shake'); c.disabled = false; sonido('error'); }
+  setTimeout(() => c.classList.remove('rebote', 'shake'), 500);
+  mostrarExplica($('#clExplica'), ok, explicacion(w).replace('Se escribe «', 'En «').replace(/». (\S)/, (m, c) => '»: ' + c.toLowerCase()), () => {
+    cl.i++;
+    if (cl.i < cl.lista.length) pintarClasifica();
+    else {
+      const total = cl.lista.length, r = cl.aciertos / total;
+      finalizar(r >= 0.9 ? 3 : r >= 0.7 ? 2 : r >= 0.4 ? 1 : 0, `Has resuelto <b>${cl.aciertos}</b> de ${total} casos.`);
+    }
+  });
+});
+
+// =====================================================================
+// 🃏 PAREJAS DE FAMILIA (memoria)
+// =====================================================================
+const pa = { cartas: [], abiertas: [], hechas: 0, intentos: 0, bloqueado: false, total: 0 };
+
+function iniciarParejas() {
+  const n = Math.min(CONFIG.parejas.numero, CONFIG.familias.length, 8);
+  const elegidas = escoger(CONFIG.familias, n);
+  pa.cartas = barajar(elegidas.flatMap((par, fam) => par.map(p => ({ p, fam }))));
+  pa.abiertas = []; pa.hechas = 0; pa.intentos = 0; pa.bloqueado = false; pa.total = n;
+  $('#paHechas').textContent = 0; $('#paTotal').textContent = n; $('#paIntentos').textContent = 0;
+  $('#avisoParejas').innerHTML = '';
+  $('#gridParejas').innerHTML = pa.cartas.map((c, i) => `
+    <button class="carta" data-i="${i}" aria-label="Carta ${i + 1}">
+      <div class="interior"><div class="cara dorso">H</div><div class="cara frente">${resaltar(c.p)}</div></div>
+    </button>`).join('');
+}
+$('#gridParejas').addEventListener('click', (e) => {
+  const b = e.target.closest('.carta');
+  if (!b || pa.bloqueado || b.classList.contains('girada') || b.classList.contains('hecha')) return;
+  sonido('toque');
+  b.classList.add('girada');
+  pa.abiertas.push(b);
+  if (pa.abiertas.length < 2) return;
+  pa.intentos++; $('#paIntentos').textContent = pa.intentos;
+  const [a, c] = pa.abiertas;
+  const ca = pa.cartas[a.dataset.i], cc = pa.cartas[c.dataset.i];
+  pa.bloqueado = true;
+  if (ca.fam === cc.fam) {
+    setTimeout(() => {
+      a.classList.add('hecha'); c.classList.add('hecha');
+      a.classList.remove('girada'); c.classList.remove('girada');
+      sonido('acierto');
+      pa.hechas++; $('#paHechas').textContent = pa.hechas;
+      $('#avisoParejas').innerHTML = `✔️ <b>${resaltar(ca.p)}</b> y <b>${resaltar(cc.p)}</b> son de la misma familia: ¡las dos con h!`;
+      pa.abiertas = []; pa.bloqueado = false;
+      if (pa.hechas === pa.total) setTimeout(() => {
+        // ✏️ Intentos máximos para cada estrella
+        const est = pa.intentos <= pa.total + 3 ? 3 : pa.intentos <= pa.total * 2 + 2 ? 2 : 1;
+        finalizar(est, `Has encontrado las <b>${pa.total}</b> parejas en <b>${pa.intentos}</b> intentos.`);
+      }, 1200);
+    }, 450);
+  } else {
+    setTimeout(() => { a.classList.add('error'); c.classList.add('error'); sonido('error'); }, 450);
+    setTimeout(() => {
+      a.classList.remove('girada', 'error'); c.classList.remove('girada', 'error');
+      pa.abiertas = []; pa.bloqueado = false;
+    }, 1400);
+  }
+});
+
+// ---------- Arranque ----------
+pintarMenu();
+</script>
+</body>
+</html>
